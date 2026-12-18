@@ -7,98 +7,98 @@
   },
   "level": {
     "number": 1,
-    "title": "Neural Ignition",
-    "description": "Ignite your AI journey — understand what machine learning really is, how models learn from data, and build intuition for the algorithms powering the modern world.",
+    "title": "What Is AI?",
+    "description": "Meet Beta the robot and discover what AI really is, how computers learn from examples, and the three ways machines learn.",
     "quiz_data": [
       {
-        "question": "What makes machine learning different from traditional programming?",
+        "question": "What does AI stand for?",
         "options": [
-          "It runs faster on GPUs",
-          "The program learns patterns from example data instead of following hand-written rules",
-          "It never makes mistakes",
-          "It only works with images"
+          "Automatic Internet",
+          "Artificial Intelligence",
+          "Amazing Instructions",
+          "Apple Information"
         ],
         "correct_index": 1
       },
       {
-        "question": "A model learns to predict house prices from past sales where the price is known. What type of learning is this?",
+        "question": "How does a machine-learning AI learn to recognise cats?",
         "options": [
-          "Supervised learning",
-          "Unsupervised learning",
-          "Reinforcement learning",
-          "Transfer learning"
-        ],
-        "correct_index": 0
-      },
-      {
-        "question": "Grouping customers into segments when no categories are given in advance is an example of…",
-        "options": [
-          "Supervised learning",
-          "Reinforcement learning",
-          "Unsupervised learning",
-          "Regression"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "In a spam filter, what is the \"label\"?",
-        "options": [
-          "The email subject line",
-          "The number of words in the email",
-          "The sender's address",
-          "Whether each email is spam or not spam"
+          "Someone types in one rule about whiskers",
+          "It is born knowing what a cat is",
+          "It reads a dictionary",
+          "It sees lots of example photos labelled cat or not a cat"
         ],
         "correct_index": 3
       },
       {
-        "question": "A model scores 99% on its training data but only 60% on new data. What is happening?",
+        "question": "In a fruit sorter, what is the label?",
         "options": [
-          "Underfitting",
-          "Overfitting — it memorised the training data instead of learning general patterns",
-          "The model needs more layers",
-          "The test data is too small to matter"
+          "The right answer: apple or banana",
+          "The colour of the fruit",
+          "The shape of the fruit",
+          "The size of the fruit"
         ],
-        "correct_index": 1
+        "correct_index": 0
+      },
+      {
+        "question": "A game AI gets points for winning and learns from thousands of tries. Which way is it learning?",
+        "options": [
+          "Learning with answers",
+          "Finding groups on its own",
+          "Learning by trying (and rewards)",
+          "It is not learning at all"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Your AI only ever saw red apples and now thinks a green apple is not an apple. What would help most?",
+        "options": [
+          "Turn the computer off and on",
+          "Show it more red apples",
+          "Make the screen brighter",
+          "Train it with many different apples: green, red, big and small"
+        ],
+        "correct_index": 3
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "The Machine That Learns",
-      "content_md": "# The Machine That Learns\n\nMachine Learning (ML) is a branch of artificial intelligence where systems **learn patterns from data** instead of being explicitly programmed with rules.\n\n## Traditional Programming vs ML\n\n| Traditional Programming | Machine Learning |\n|------------------------|------------------|\n| Input + Rules → Output | Input + Output → Rules |\n| You write the logic | The algorithm discovers the logic |\n| Brittle to edge cases | Adapts to new data |\n\n## A Simple Example\n\nImagine you want to classify emails as spam or not spam.\n\n**Traditional approach:** Write hundreds of rules like:\n```python\nif 'FREE MONEY' in subject:\n    return 'spam'\nif sender not in contacts:\n    return 'maybe_spam'\n```\n\n**ML approach:** Feed the algorithm thousands of labeled emails and let it figure out the patterns:\n```python\nmodel.fit(emails, labels)  # learns from data\nprediction = model.predict(new_email)  # applies learned patterns\n```\n\n## Why Now?\n\nML has existed since the 1950s, but three things converged to make it explode:\n- **Data:** The internet generates exabytes of training data daily.\n- **Compute:** GPUs and cloud computing make training affordable.\n- **Algorithms:** Breakthroughs like deep learning unlocked new capabilities.\n\nML now powers search engines, voice assistants, recommendation systems, medical diagnoses, and autonomous vehicles.",
+      "title": "Meet Beta: What Is AI?",
+      "content_md": "# Meet Beta! 👋\n\n<buddy mood=\"happy\">Hi! I'm **Beta**, a robot. I'll be your guide on this adventure. By the end of this level you'll know what AI is, and how a computer can *learn*.</buddy>\n\nYou have probably used **AI** today without even noticing.\n\n- 🎵 Your music app picks a song it thinks you'll like.\n- 📸 Your phone's camera finds faces and makes them sharp.\n- 🗣️ A voice helper answers \"What's the weather?\"\n\n**AI** stands for **Artificial Intelligence**. *Artificial* means made by people. *Intelligence* means being smart.\n\nSo AI means **computers that can do things that seem smart**, like spotting a cat in a photo or guessing which video you want next.\n\n<!-- step -->\n\n## How is AI different?\n\nMost computer programs follow **exact instructions** that a person wrote, step by step. A calculator always does the same thing: press `2 + 2` and you get `4`. Every. Single. Time.\n\nAI is different. Instead of being told every rule, an AI **learns from examples**, a bit like you do.\n\n<flipcard front=\"🧮 A calculator: is it AI?\" back=\"No! It follows fixed rules a person wrote. It never learns anything new.\"></flipcard>\n\n<flipcard front=\"🎵 A music app that learns your taste: is it AI?\" back=\"Yes! It learns from the songs you play and skip, and gets better at guessing what you'll like.\"></flipcard>\n\n<!-- step -->\n\n## Spot the AI 🔍\n\nSome of these things **learn from examples**. Others just follow fixed rules. Can you sort them?\n\n<sortbins prompt=\"Tap a card, then tap the bucket it belongs in.\" bins=\"Uses AI 🤖|Just follows rules ⚙️\" items=\"Face unlock on a phone::0|A light switch::1|Video recommendations::0|A microwave timer::1|A voice helper that understands you::0|A calculator::1\" hint=\"Ask yourself: does it get better by learning from lots of examples?\" explain=\"Face unlock, recommendations and voice helpers all learned from huge piles of examples. Switches, timers and calculators just follow fixed rules.\"></sortbins>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"OeU5m6vRyCk\"></watch>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"What makes AI different from a normal program?\" options=\"It is always faster|It learns from examples instead of only following fixed rules|It never makes mistakes|It only works on phones\" answer=\"1\" hint=\"Think about the music app versus the calculator.\" explain=\"AI learns patterns from examples. And careful: AI can still make mistakes!\"></quickcheck>\n\n<buddy mood=\"cheer\">Awesome! You just learned the big idea of this whole track: **AI learns from examples.** Hit Finish to grab your XP!</buddy>",
       "xp_reward": 10,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Supervised vs Unsupervised vs Reinforcement",
-      "content_md": "# The Three Tribes of Machine Learning\n\nML algorithms fall into three major paradigms based on **how they learn from data**.\n\n## Supervised Learning\n\nThe model learns from **labeled examples** — you provide both the input and the correct answer.\n\n**Analogy:** A teacher grading homework. The student (model) learns from corrections.\n\n**Common tasks:**\n- **Classification:** Is this image a cat or a dog?\n- **Regression:** What will the house price be?\n\n```python\n# Supervised learning example\nfrom sklearn.linear_model import LinearRegression\n\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)   # X = features, y = labels\npredictions = model.predict(X_test)\n```\n\n## Unsupervised Learning\n\nThe model finds **hidden patterns** in data without labels.\n\n**Analogy:** Sorting a pile of mixed coins — you group them by shape and color without anyone telling you the denominations.\n\n**Common tasks:**\n- **Clustering:** Group customers by behavior.\n- **Dimensionality reduction:** Compress 1000 features into 10.\n\n```python\nfrom sklearn.cluster import KMeans\n\nkmeans = KMeans(n_clusters=3)\nkmeans.fit(customer_data)  # no labels needed\nclusters = kmeans.labels_\n```\n\n## Reinforcement Learning\n\nThe model learns by **trial and error**, receiving rewards or penalties for actions.\n\n**Analogy:** Training a dog — reward good behavior, discourage bad behavior.\n\n**Applications:** Game-playing AI (AlphaGo), robotics, autonomous driving.",
+      "title": "Rules vs Learning",
+      "content_md": "# Rules vs Learning 🐱\n\n<buddy mood=\"think\">Let's try something. Imagine you have to teach me, a robot, to tell if a photo shows a **cat**. How would you do it?</buddy>\n\nYou could try writing **rules**:\n\n1. If it has pointy ears ➜ cat\n2. If it has whiskers ➜ cat\n3. If it has fur ➜ cat\n\n<!-- step -->\n\n## Uh-oh, the rules break! 😬\n\nLet's test our rules:\n\n- 🐶 A dog has fur and whiskers. Our rules say **cat**. Wrong!\n- 🐱 A cat curled up with its ears hidden. Our rules say **not a cat**. Wrong again!\n- 🦊 A fox has pointy ears, whiskers *and* fur. **Cat?!** Nope.\n\nThe real world is messy. You would need **thousands** of rules, and they'd still break.\n\n<pickword sentence=\"Writing rules for every possible photo is really ___.\" options=\"hard|easy|boring\" answer=\"0\" explain=\"There are just too many kinds of photos: different angles, lighting, breeds and poses.\"></pickword>\n\n<!-- step -->\n\n## The smarter way: show examples 📚\n\nHere's the trick that AI uses. Instead of writing rules, we **show the computer lots of examples**:\n\n- 🐱 ➜ **cat**\n- 🐶 ➜ **not a cat**\n- 🐈 ➜ **cat**\n- 🦊 ➜ **not a cat**\n\nAfter seeing **thousands** of photos with the right answers, the computer figures out the pattern **by itself**. This is called **machine learning**.\n\n<buddy mood=\"wow\">That's how *you* learned what a cat is! Nobody gave you a rulebook. You just saw lots of cats.</buddy>\n\n<!-- step -->\n\n## Check your thinking 🧠\n\n<quickcheck question=\"Why do we teach AI with examples instead of rules?\" options=\"Examples are cheaper to print|Rules can't cover every messy real-world case, but examples help the computer find the pattern|Computers can't read rules|Rules make computers too hot\" answer=\"1\" hint=\"Remember the dog, the hidden-ears cat and the fox.\" explain=\"Real life has too many surprises for a rulebook. Learning from lots of examples copes much better.\"></quickcheck>\n\n<pickword sentence=\"When a computer learns patterns from examples, we call it machine ___.\" options=\"learning|washing|building\" answer=\"0\"></pickword>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Features, Labels & the Training Loop",
-      "content_md": "# Features, Labels & the Training Loop\n\nEvery ML project revolves around the same core loop. Understanding it is the key to understanding *all* of machine learning.\n\n## Features (X)\n\nFeatures are the **input variables** the model uses to make predictions. Think of them as the columns in your dataset.\n\nFor a house price predictor:\n- Square footage\n- Number of bedrooms\n- Neighborhood crime rate\n- Distance to school\n\n## Labels (y)\n\nLabels are the **answers** you're trying to predict. This is the column you want the model to learn.\n\nFor our example: the actual sale price.\n\n## The Training Loop\n\nEvery ML model follows this cycle:\n\n```\n1. INITIALIZE  → Start with random parameters\n2. PREDICT     → Make a guess using current parameters\n3. MEASURE     → Compare guess to actual answer (loss function)\n4. ADJUST      → Tweak parameters to reduce the error\n5. REPEAT      → Go back to step 2\n```\n\n## Loss Functions\n\nThe loss function measures **how wrong** the model's predictions are:\n\n```python\n# Mean Squared Error — common for regression\ndef mse(predictions, actuals):\n    errors = predictions - actuals\n    return (errors ** 2).mean()\n```\n\n- **High loss** = model is making big mistakes\n- **Low loss** = model is close to the right answers\n- **Zero loss** = perfect predictions (usually means overfitting!)\n\n## Train / Test Split\n\nNever evaluate your model on the data it trained on. Always split:\n\n```python\nfrom sklearn.model_selection import train_test_split\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42\n)\n```\n\n**80% for training, 20% for testing** is a common split.",
+      "title": "Learning From Examples",
+      "content_md": "# Learning From Examples 🍎🍌\n\n<buddy mood=\"happy\">Let's build a **fruit sorter** together! It should look at a fruit and say *apple* or *banana*.</buddy>\n\nTo learn, the computer needs two things for every example:\n\n- 🔎 **Clues**: things it can notice, like *colour*, *shape* and *size*. (Grown-up AI people call these **features**.)\n- 🏷️ **The right answer**: what the fruit really is. (This is called a **label**.)\n\n- 🔴 red, round, small ➜ 🏷️ **apple**\n- 🟡 yellow, long, medium ➜ 🏷️ **banana**\n- 🟢 green, round, small ➜ 🏷️ **apple**\n\n<!-- step -->\n\n## Clue or answer? 🤔\n\n<sortbins prompt=\"For our fruit sorter, which are clues and which is the right answer?\" bins=\"Clue 🔎|Right answer 🏷️\" items=\"The fruit's colour::0|The fruit's shape::0|How heavy it is::0|The word apple or banana::1\" hint=\"The right answer is what we want the computer to guess.\" explain=\"Colour, shape and weight are clues the computer looks at. Apple or banana is the answer it is trying to guess.\"></sortbins>\n\n<!-- step -->\n\n## How the computer practises 🔁\n\nLearning is a loop, a bit like practising free throws in basketball:\n\n1. **Look** at an example\n2. **Guess** the answer\n3. **Check** if the guess was right\n4. **Adjust** a tiny bit to do better next time\n5. **Repeat**, thousands of times!\n\n<sortit prompt=\"Put the learning loop in the right order.\" items=\"Look at an example|Make a guess|Check the right answer|Adjust a little|Repeat with the next example\" hint=\"You can't check a guess before you make it!\" explain=\"Look, guess, check, adjust, repeat. That loop is how almost every AI learns.\"></sortit>\n\n<!-- step -->\n\n## Memorising isn't learning 🧩\n\n<buddy mood=\"oops\">Careful! If my fruit sorter only ever sees **red** apples, it might decide *apples are always red*. Then a green apple confuses it!</buddy>\n\nA good learner needs **lots of different examples**: green apples, big apples, spotty bananas. Then it learns what *really* makes an apple an apple, instead of memorising a few pictures.\n\nIt's like a test at school. Memorising last year's answers won't help if the questions change. **Understanding** will!\n\n<quickcheck question=\"Your fruit sorter only ever saw red apples. What could go wrong?\" options=\"It might think a green apple is not an apple|It will become faster|It will refuse to turn on|Nothing, red apples are enough\" answer=\"0\" hint=\"What has it never seen?\" explain=\"It never saw a green apple, so it may get confused. More variety in the examples means smarter learning.\"></quickcheck>\n\n<pickword sentence=\"To learn well, an AI needs lots of ___ examples.\" options=\"different|identical|secret\" answer=\"0\"></pickword>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Overfitting: The Silent Killer",
-      "content_md": "# Overfitting: The Silent Killer\n\nOverfitting is the most common failure mode in machine learning. A model that overfits has **memorized the training data** instead of learning general patterns.\n\n## The Analogy\n\nImagine a student who memorizes every answer in a textbook but can't solve a problem they haven't seen before. They ace the practice test but fail the real exam.\n\n## How to Detect It\n\n| Metric | Healthy Model | Overfitting |\n|--------|--------------|-------------|\n| Training accuracy | 92% | 99.8% |\n| Test accuracy | 90% | 61% |\n| Gap | Small (~2%) | Huge (~39%) |\n\nA large gap between training and test performance is the classic overfitting signal.\n\n## Why It Happens\n\n- **Too complex a model** for the amount of data\n- **Too many features** relative to samples\n- **Training for too long** without early stopping\n- **Not enough data** to learn general patterns\n\n## How to Fight It\n\n### 1. More Data\nThe simplest cure. More examples = harder to memorize.\n\n### 2. Regularization\nPenalize overly complex models:\n```python\n# L2 Regularization (Ridge)\nfrom sklearn.linear_model import Ridge\nmodel = Ridge(alpha=1.0)  # alpha controls penalty strength\n```\n\n### 3. Cross-Validation\nTest on multiple splits of data to get a robust estimate:\n```python\nfrom sklearn.model_selection import cross_val_score\nscores = cross_val_score(model, X, y, cv=5)\nprint(f'Mean accuracy: {scores.mean():.2f} ± {scores.std():.2f}')\n```\n\n### 4. Early Stopping\nStop training when test performance starts degrading.\n\n### 5. Dropout (for neural networks)\nRandomly disable neurons during training to prevent co-adaptation.",
-      "xp_reward": 10,
+      "title": "Three Ways Computers Learn",
+      "content_md": "# Three Ways Computers Learn 🎓\n\n<buddy mood=\"wow\">Not every AI learns the same way. There are **three** main styles, and you have used all three yourself!</buddy>\n\n### 1. Learning with answers ✅\n\nThe computer gets examples **and** the right answers, like our fruit sorter. It's like practising with an answer key.\n\n*Example:* spotting spam emails after seeing thousands marked \"spam\" or \"not spam\".\n\n<!-- step -->\n\n### 2. Finding groups on its own 🧺\n\nThe computer gets examples but **no answers**. It looks for things that are alike and puts them in groups.\n\n*Example:* tipping out a jar of buttons and sorting them into piles by colour and size. Nobody told you the piles; you just noticed what goes together.\n\n<flipcard front=\"🛒 A shop groups shoppers who buy similar things, without being told the groups. Which way is that?\" back=\"Finding groups on its own! There are no right answers given, only things that are alike.\"></flipcard>\n\n<!-- step -->\n\n### 3. Learning by trying (and rewards) 🎮\n\nThe computer **tries things**, gets **points** for good moves and loses points for bad ones. Over time it learns what works.\n\n*Example:* an AI learning to play a video game. At first it crashes all the time. After thousands of tries, it's a champion!\n\n<buddy mood=\"happy\">It's just like training a puppy with treats 🐶🦴. Good sit? Treat! Over time, the puppy learns.</buddy>\n\n<!-- step -->\n\n## Sort the learners! 🗂️\n\n<sortbins prompt=\"Which way is each AI learning?\" bins=\"With answers ✅|Finding groups 🧺|By trying 🎮\" items=\"Learning to spot cats from labelled photos::0|A game AI that earns points for winning::2|Grouping songs that sound alike, with no labels::1|A robot learning to walk by falling and retrying::2|Reading notes marked spam or not spam::0|Sorting photos into piles of similar-looking pictures::1\" hint=\"Look for the clue: are there right answers, no answers, or points?\" explain=\"Answers given = learning with answers. No answers = finding groups. Points and retries = learning by trying.\"></sortbins>\n\n<buddy mood=\"cheer\">Brilliant! You now know the three big ways machines learn. That's real AI knowledge!</buddy>",
+      "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 5,
-      "title": "Build Your First Model: Iris Classifier",
-      "content_md": "# Build Your First Model: Iris Classifier\n\nTime to get your hands dirty! We'll build a complete ML pipeline to classify iris flowers — the classic \"Hello World\" of machine learning.\n\n## The Dataset\n\nThe Iris dataset contains 150 flowers from 3 species, each with 4 measurements:\n- Sepal length & width\n- Petal length & width\n\n## The Full Pipeline\n\n```python\n# Step 1: Import everything\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score, classification_report\n\n# Step 2: Load data\niris = load_iris()\nX, y = iris.data, iris.target\nprint(f'Dataset: {X.shape[0]} samples, {X.shape[1]} features')\nprint(f'Classes: {iris.target_names}')\n\n# Step 3: Split into train/test\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42\n)\n\n# Step 4: Train the model\nmodel = RandomForestClassifier(n_estimators=100, random_state=42)\nmodel.fit(X_train, y_train)\n\n# Step 5: Evaluate\ny_pred = model.predict(X_test)\nprint(f'Accuracy: {accuracy_score(y_test, y_pred):.2%}')\nprint(classification_report(y_test, y_pred, target_names=iris.target_names))\n```\n\n## Expected Output\n\n```\nDataset: 150 samples, 4 features\nClasses: ['setosa' 'versicolor' 'virginica']\nAccuracy: 100.00%\n```\n\n## What You Just Did\n\n1. **Loaded** a real dataset\n2. **Split** it to prevent overfitting\n3. **Trained** a Random Forest (an ensemble of decision trees)\n4. **Evaluated** on unseen data\n\nThis 15-line pipeline is the skeleton behind **every** ML project — from spam filters to self-driving cars. The complexity scales, but the structure never changes.\n\n## Challenge\n\nTry replacing `RandomForestClassifier` with `SVC` (Support Vector Machine) or `KNeighborsClassifier` and compare the accuracy!",
+      "title": "Bonus Mission: Be the AI!",
+      "content_md": "# ⭐ Bonus Mission: Be the AI!\n\n<buddy mood=\"happy\">This bonus lesson is all about **doing**. No screens needed for the first mission! Grab a friend or someone at home.</buddy>\n\n<tryit title=\"Mission 1: The secret rule game\">Ask a friend to think of a **secret rule** for sorting objects, like *things that are round* or *things you can eat*. They show you items one by one and say **yes** or **no**. You're the AI! After each example, guess the rule. How many examples did you need before you cracked it?</tryit>\n\nThat's exactly how machine learning works: examples with answers ➜ spot the pattern ➜ guess.\n\n<!-- step -->\n\n## Why more examples helped 📈\n\nIn the game, your first guesses were probably wrong. With every new example, your guess got **better**.\n\n<quickcheck question=\"In the secret rule game, who was acting like the AI?\" options=\"The friend with the secret rule|You, guessing the rule from examples|The objects|Nobody\" answer=\"1\" explain=\"You were the learner! Your friend gave labelled examples (yes or no) and you found the pattern.\"></quickcheck>\n\n<quickcheck question=\"Which kind of learning was the secret rule game?\" options=\"Finding groups on its own|Learning by trying for points|Learning with answers|None of these\" answer=\"2\" hint=\"Your friend told you yes or no for each item.\" explain=\"Every example came with an answer, yes or no, so it was learning with answers.\"></quickcheck>\n\n<!-- step -->\n\n## Mission 2: Train a real AI 🖥️\n\n<tryit title=\"Mission 2: Teach a computer with your webcam\">With a grown-up, open **Teachable Machine** by Google (teachablemachine.withgoogle.com). Pick **Image Project**. Make two groups, like *thumbs up* 👍 and *thumbs down* 👎, and record about 30 examples of each with the webcam. Press **Train**, then test it! Try a different hand or background. Does it still work?</tryit>\n\n<buddy mood=\"think\">If it gets confused by a new background, what could you add to your examples? *(Hint: more variety!)*</buddy>\n\n<!-- step -->\n\n## Level 1 almost done! 🏁\n\n<pickword sentence=\"The more ___ examples an AI sees, the better it learns.\" options=\"varied|blurry|tiny\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">You've reached the **Boss Quiz**! It has 5 questions and you need 3 right to unlock Level 2. You've got this! 💪</buddy>",
       "xp_reward": 20,
       "coins_reward": 10,
       "is_mandatory": false

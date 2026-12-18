@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Sparkles, X, Send, Bot } from 'lucide-react';
-import { askOracle } from "../../services/api";
+import { askOracle, aiErrorMessage } from "../../services/api";
 import { useTheme } from "../../context/ThemeContext";
 
 const ORACLE_WELCOME = {
@@ -45,7 +45,7 @@ export default function OracleWidget() {
       setMessages((prev) => [...prev, { role: 'ai', content: reply }]);
     } catch (error) {
       console.error(error);
-      const errorMsg = error.response?.data?.error || "The Oracle is meditating. Please try again.";
+      const errorMsg = aiErrorMessage(error, "The Oracle is meditating. Please try again.");
       setMessages((prev) => [...prev, { role: 'ai', content: errorMsg }]);
     } finally {
       setIsTyping(false);

@@ -7,90 +7,90 @@
   },
   "level": {
     "number": 5,
-    "title": "Supervised Learning Algorithms",
-    "description": "Master the core ML algorithms every data scientist must know — from decision trees to logistic regression — and learn to evaluate models rigorously.",
+    "title": "Averages & the Odd One Out",
+    "description": "Find what is typical with the mean, median and mode, and learn how one odd value, an outlier, can drag an average off course.",
     "quiz_data": [
       {
-        "question": "What is a random forest?",
+        "question": "What is the mean of 2, 4 and 6?",
         "options": [
-          "A single very deep decision tree",
-          "Many decision trees whose votes are combined, which reduces overfitting",
-          "A clustering method",
-          "A neural network"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What is logistic regression mainly used for?",
-        "options": [
-          "Predicting continuous numbers like price",
-          "Reducing dimensions",
-          "Classification — estimating the probability of a class",
-          "Clustering customers"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What does precision measure?",
-        "options": [
-          "Of everything predicted positive, how much was actually positive",
-          "Of all real positives, how many were found",
-          "Overall accuracy",
-          "Training speed"
+          "4",
+          "6",
+          "12",
+          "2"
         ],
         "correct_index": 0
       },
       {
-        "question": "When should you prioritise recall?",
+        "question": "What is the median of 3, 8, 10?",
         "options": [
-          "When false positives are expensive",
-          "When the data is perfectly balanced",
-          "When training time matters most",
-          "When missing a real positive is costly, such as detecting a disease"
+          "3",
+          "10",
+          "8",
+          "21"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "What is the mode?",
+        "options": [
+          "The middle number",
+          "The total",
+          "The biggest number",
+          "The number that appears most often"
         ],
         "correct_index": 3
       },
       {
-        "question": "How does gradient boosting build its model?",
+        "question": "Which number is an outlier? 20, 22, 21, 90, 23",
         "options": [
-          "It trains all trees independently in parallel",
-          "It adds trees one after another, each correcting the previous ones' errors",
-          "It uses only one tree",
-          "It clusters the data first"
+          "20",
+          "90",
+          "22",
+          "23"
         ],
         "correct_index": 1
+      },
+      {
+        "question": "Which average is LEAST affected by one extreme value?",
+        "options": [
+          "The mean",
+          "The total",
+          "The median",
+          "None of them"
+        ],
+        "correct_index": 2
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Decision Trees & Random Forests",
-      "content_md": "# Decision Trees & Random Forests\n\nDecision trees are intuitive, interpretable models that make predictions by learning a series of if-then rules from data.\n\n## How Decision Trees Work\n\n```\n                 Is Age > 30?\n                /           \\\n             Yes              No\n            /                   \\\n    Income > 50k?           → Low Risk\n      /        \\\n    Yes         No\n     |           |\n  → Approve   → Review\n```\n\n## Scikit-Learn Implementation\n\n```python\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_iris(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\ntree = DecisionTreeClassifier(max_depth=3, random_state=42)\ntree.fit(X_train, y_train)\n\nprint(f'Training Accuracy: {tree.score(X_train, y_train):.3f}')\nprint(f'Test Accuracy: {tree.score(X_test, y_test):.3f}')\n```\n\n## Splitting Criteria\n\n| Criterion | Used For | Formula |\n|-----------|---------|--------|\n| Gini Impurity | Classification | 1 - Σ(pᵢ²) |\n| Entropy | Classification | -Σ(pᵢ · log₂(pᵢ)) |\n| MSE | Regression | mean((y - ŷ)²) |\n\n## The Overfitting Problem\n\nUnpruned trees memorize training data perfectly:\n\n```python\n# Overfitting tree\ntree_overfit = DecisionTreeClassifier()  # no max_depth!\ntree_overfit.fit(X_train, y_train)\nprint(f'Train: {tree_overfit.score(X_train, y_train):.3f}')  # 1.000\nprint(f'Test: {tree_overfit.score(X_test, y_test):.3f}')    # 0.867\n```\n\n## Random Forests: The Ensemble Fix\n\nTrain many trees on random subsets of data, then vote:\n\n```python\nfrom sklearn.ensemble import RandomForestClassifier\n\nrf = RandomForestClassifier(\n    n_estimators=100,   # 100 trees\n    max_depth=5,\n    random_state=42,\n)\nrf.fit(X_train, y_train)\nprint(f'Test Accuracy: {rf.score(X_test, y_test):.3f}')  # ~0.967\n```\n\n## Feature Importance\n\n```python\nimport pandas as pd\n\nimportances = pd.Series(\n    rf.feature_importances_,\n    index=load_iris().feature_names\n).sort_values(ascending=False)\n\nprint(importances)\n# petal length (cm)    0.44\n# petal width (cm)     0.42\n# sepal length (cm)    0.10\n# sepal width (cm)     0.04\n```\n\n## Hyperparameter Tuning\n\n| Parameter | Effect |\n|-----------|--------|\n| `max_depth` | Limits tree depth (reduces overfitting) |\n| `min_samples_split` | Minimum samples to split a node |\n| `n_estimators` | Number of trees in forest |\n| `max_features` | Features considered per split |",
+      "title": "The Mean: Sharing Fairly",
+      "content_md": "# The Mean: Sharing Fairly 🍪\n\n<buddy mood=\"happy\">What's a *typical* score in your class? Data detectives use **averages** to find out!</buddy>\n\nThe most common average is the **mean**. Think of it as **sharing fairly**.\n\nFive friends have these cookies: **2, 3, 3, 4, 8**\n\n1. ➕ Add them all up: 2 + 3 + 3 + 4 + 8 = **20**\n2. ➗ Share them out equally: 20 ÷ 5 friends = **4**\n\nSo the mean is **4 cookies each**.\n\n<!-- step -->\n\n## Your turn 🧮\n\n<pickword sentence=\"The mean of 1, 2 and 3 is ___.\" options=\"2|3|6\" answer=\"0\" hint=\"Add them up, then divide by how many numbers there are.\" explain=\"1 + 2 + 3 = 6, and 6 ÷ 3 = 2.\"></pickword>\n\n<quickcheck question=\"Four friends scored 5, 7, 6 and 6 points. What is the mean?\" options=\"5|6|7|24\" answer=\"1\" hint=\"5 + 7 + 6 + 6 = 24. Now share between 4.\" explain=\"24 ÷ 4 = 6, so the mean is 6 points.\"></quickcheck>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"h8EYEJ32oQ8\"></watch>\n\n<!-- step -->\n\n## The mean recipe 🧑‍🍳\n\n<sortit prompt=\"Put the steps for finding the mean in order.\" items=\"Collect all the numbers|Add them all up|Count how many numbers there are|Divide the total by how many numbers\" explain=\"Collect, add, count, divide. That's the mean!\"></sortit>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Logistic Regression & Classification Metrics",
-      "content_md": "# Logistic Regression & Classification Metrics\n\nDespite its name, logistic regression is a **classification** algorithm. It predicts probabilities using the sigmoid function.\n\n## The Math\n\n```\nz = w · x + b                    (linear combination)\nP(y=1) = σ(z) = 1 / (1 + e^(-z)) (sigmoid squashes to 0-1)\n```\n\n## Implementation\n\n```python\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\n# Scale features (important for logistic regression!)\nscaler = StandardScaler()\nX_train_s = scaler.fit_transform(X_train)\nX_test_s = scaler.transform(X_test)\n\nmodel = LogisticRegression(max_iter=1000)\nmodel.fit(X_train_s, y_train)\nprint(f'Accuracy: {model.score(X_test_s, y_test):.3f}')  # ~0.974\n```\n\n## Beyond Accuracy: The Confusion Matrix\n\nAccuracy alone is misleading. If 95% of emails are not spam, a model that always says \"not spam\" gets 95% accuracy but catches zero spam.\n\n```python\nfrom sklearn.metrics import confusion_matrix, classification_report\n\ny_pred = model.predict(X_test_s)\ncm = confusion_matrix(y_test, y_pred)\nprint(cm)\n# [[40  3]   ← True Negatives | False Positives\n#  [ 0 71]]  ← False Negatives | True Positives\n```\n\n## Key Metrics\n\n| Metric | Formula | Answers |\n|--------|---------|--------|\n| **Precision** | TP / (TP + FP) | \"Of predicted positives, how many are correct?\" |\n| **Recall** | TP / (TP + FN) | \"Of actual positives, how many did we catch?\" |\n| **F1 Score** | 2 × (P × R) / (P + R) | Harmonic mean of precision & recall |\n\n```python\nprint(classification_report(y_test, y_pred, target_names=['Malignant', 'Benign']))\n#               precision  recall  f1-score  support\n# Malignant        1.00     0.93     0.96       43\n# Benign           0.96     1.00     0.98       71\n```\n\n## When to Optimize What\n\n| Scenario | Optimize | Why |\n|----------|---------|-----|\n| Spam filter | Precision | Don't send real emails to spam |\n| Cancer detection | Recall | Don't miss actual cancer |\n| Balanced | F1 Score | Equal weight to both |\n\n## ROC & AUC\n\n```python\nfrom sklearn.metrics import roc_curve, roc_auc_score\nimport matplotlib.pyplot as plt\n\ny_proba = model.predict_proba(X_test_s)[:, 1]\nfpr, tpr, thresholds = roc_curve(y_test, y_proba)\nauc = roc_auc_score(y_test, y_proba)\n\nplt.figure(figsize=(7, 5))\nplt.plot(fpr, tpr, linewidth=2, label=f'AUC = {auc:.3f}')\nplt.plot([0, 1], [0, 1], 'k--', alpha=0.3)\nplt.xlabel('False Positive Rate')\nplt.ylabel('True Positive Rate')\nplt.title('ROC Curve')\nplt.legend()\nplt.show()\n```\n\n**AUC interpretation:**\n- 0.5 = random guessing\n- 0.7-0.8 = acceptable\n- 0.8-0.9 = good\n- 0.9+ = excellent",
+      "title": "Median and Mode",
+      "content_md": "# Median and Mode 🎯\n\n<buddy mood=\"think\">The mean isn't the only average. Meet its two cousins: the **median** and the **mode**!</buddy>\n\nUsing the cookies again: **2, 3, 3, 4, 8**\n\n- 📍 **Median**: line the numbers up in order and pick the **middle** one. Here it's **3**.\n- 🔁 **Mode**: the number that appears **most often**. Here it's also **3**.\n\nRemember them: **M**edian is in the **M**iddle, and **Mo**de is the **Mo**st!\n\n<!-- step -->\n\n## Find them 🔎\n\n<pickword sentence=\"The median of 1, 4, 9 is ___.\" options=\"4|9|1\" answer=\"0\" hint=\"It's already in order. Pick the middle.\" explain=\"4 is in the middle.\"></pickword>\n\n<pickword sentence=\"The mode of 2, 5, 5, 7, 5, 9 is ___.\" options=\"5|2|9\" answer=\"0\" hint=\"Which number appears most often?\" explain=\"5 appears three times, more than any other number.\"></pickword>\n\n<!-- step -->\n\n## Which average? 🤔\n\n<sortbins prompt=\"Which average is each description about?\" bins=\"Mean ➗|Median 📍|Mode 🔁\" items=\"Add everything up and share it equally::0|The middle number when they're in order::1|The most common answer::2|Total divided by how many numbers::0|Line them up and point to the centre::1|The most popular shoe size in class::2\" explain=\"Mean shares fairly, median is the middle, and mode is the most common.\"></sortbins>",
       "xp_reward": 20,
-      "coins_reward": 5,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Gradient Boosting: XGBoost & LightGBM",
-      "content_md": "# Gradient Boosting: XGBoost & LightGBM\n\nGradient Boosting builds trees **sequentially** — each tree corrects the errors of the previous one. It dominates tabular data competitions.\n\n## How It Works\n\n```\nModel 1: A weak tree → makes errors\nModel 2: Focuses on Model 1's errors → reduces them\nModel 3: Focuses on remaining errors → reduces further\n...\nFinal: Weighted sum of all models\n```\n\n## Random Forest vs Gradient Boosting\n\n| Feature | Random Forest | Gradient Boosting |\n|---------|--------------|------------------|\n| Strategy | Trees in parallel | Trees in sequence |\n| Each tree | Full depth, random subset | Shallow, focused on errors |\n| Overfitting | Resistant | Can overfit |\n| Speed | Parallelizable | Sequential |\n| Accuracy | Good | Often better |\n\n## XGBoost\n\n```python\nfrom xgboost import XGBClassifier\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split, cross_val_score\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\nxgb = XGBClassifier(\n    n_estimators=200,\n    max_depth=4,\n    learning_rate=0.1,\n    subsample=0.8,\n    colsample_bytree=0.8,\n    random_state=42,\n    eval_metric='logloss',\n)\n\nxgb.fit(X_train, y_train)\nprint(f'Accuracy: {xgb.score(X_test, y_test):.3f}')\n\n# Cross-validation\nscores = cross_val_score(xgb, X, y, cv=5, scoring='accuracy')\nprint(f'CV Accuracy: {scores.mean():.3f} ± {scores.std():.3f}')\n```\n\n## LightGBM\n\nFaster than XGBoost for large datasets:\n\n```python\nfrom lightgbm import LGBMClassifier\n\nlgbm = LGBMClassifier(\n    n_estimators=200,\n    max_depth=4,\n    learning_rate=0.1,\n    num_leaves=31,\n    random_state=42,\n    verbose=-1,\n)\n\nlgbm.fit(X_train, y_train)\nprint(f'Accuracy: {lgbm.score(X_test, y_test):.3f}')\n```\n\n## Hyperparameter Tuning with GridSearch\n\n```python\nfrom sklearn.model_selection import GridSearchCV\n\nparam_grid = {\n    'n_estimators': [100, 200, 300],\n    'max_depth': [3, 4, 5],\n    'learning_rate': [0.01, 0.1, 0.2],\n}\n\ngrid = GridSearchCV(\n    XGBClassifier(random_state=42, eval_metric='logloss'),\n    param_grid,\n    cv=5,\n    scoring='accuracy',\n    n_jobs=-1,\n)\ngrid.fit(X_train, y_train)\n\nprint(f'Best params: {grid.best_params_}')\nprint(f'Best CV score: {grid.best_score_:.3f}')\nprint(f'Test score: {grid.score(X_test, y_test):.3f}')\n```\n\n## Key Hyperparameters\n\n| Parameter | Effect |\n|-----------|--------|\n| `learning_rate` | Lower = more conservative, needs more trees |\n| `n_estimators` | Number of boosting rounds |\n| `max_depth` | Tree depth (3-6 typical) |\n| `subsample` | Row sampling fraction |\n| `colsample_bytree` | Column sampling fraction |",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "The Odd One Out",
+      "content_md": "# The Odd One Out 🦒\n\n<buddy mood=\"wow\">Sometimes one number is way, way different from the rest. Data detectives call it an **outlier**!</buddy>\n\nHeights of five kids, in centimetres: **140, 142, 145, 147, 146**\n\nNow a visiting basketball player joins in: **210** cm! That's an **outlier**.\n\n- Mean before: 720 ÷ 5 = **144** cm\n- Mean after: 930 ÷ 6 = **155** cm. But nobody except the basketball player is that tall!\n- Median after: the middle of 140, 142, 145, 146, 147, 210 is between 145 and 146, about **145.5** cm, still a typical height.\n\nOne outlier can drag the **mean** a long way, while the **median** barely moves.\n\n<!-- step -->\n\n## Spot the outlier 🔍\n\n<quickcheck question=\"Which number is the outlier? 12, 14, 13, 95, 15, 13\" options=\"12|13|95|15\" answer=\"2\" explain=\"95 is much bigger than all the others.\"></quickcheck>\n\n<quickcheck question=\"A class has one very rich visitor with a huge pocket money amount. Which average would better show what's typical for the class?\" options=\"The mean|The median|Neither|Both are exactly the same\" answer=\"1\" hint=\"Which average barely moves when one value is extreme?\" explain=\"The median isn't pulled around by one extreme value, so it shows the typical amount better.\"></quickcheck>\n\n<!-- step -->\n\n## Outliers can be clues 🕵️\n\nAn outlier isn't always a mistake. It might be:\n\n- ✏️ A **typo**: someone typed 1,400 instead of 140\n- 🌟 Something **special**: a real record-breaking jump\n- 🔧 A **broken measurement**: a faulty thermometer\n\n<flipcard front=\"🌡️ A thermometer reports 85 °C on a spring morning. What should a data detective do?\" back=\"Investigate! It's probably a broken sensor or a typo. Check before using the number, rather than just deleting it or trusting it.\"></flipcard>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: Kaggle-Style Model Comparison",
-      "content_md": "# Hands-On: Kaggle-Style Model Comparison\n\nBuild, evaluate, and compare multiple classifiers on a real dataset — following the exact workflow used in data science competitions.\n\n## The Dataset\n\n```python\nimport pandas as pd\nimport numpy as np\nfrom sklearn.datasets import fetch_openml\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.preprocessing import StandardScaler, LabelEncoder\nfrom sklearn.pipeline import Pipeline\n\n# Load the Adult Income dataset\ndata = fetch_openml('adult', version=2, as_frame=True)\ndf = data.frame.dropna()\n\n# Encode target\nle = LabelEncoder()\ny = le.fit_transform(df['income'])\nX = pd.get_dummies(df.drop('income', axis=1), drop_first=True)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42, stratify=y\n)\n\nprint(f'Features: {X.shape[1]}, Samples: {X.shape[0]}')\nprint(f'Class balance: {np.mean(y):.2%} positive')\n```\n\n## Define Candidate Models\n\n```python\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier\nfrom xgboost import XGBClassifier\nfrom sklearn.metrics import classification_report, roc_auc_score\n\nmodels = {\n    'Logistic Regression': Pipeline([\n        ('scaler', StandardScaler()),\n        ('clf', LogisticRegression(max_iter=1000)),\n    ]),\n    'Random Forest': RandomForestClassifier(n_estimators=200, max_depth=8, random_state=42),\n    'Gradient Boosting': GradientBoostingClassifier(n_estimators=200, max_depth=4, random_state=42),\n    'XGBoost': XGBClassifier(n_estimators=200, max_depth=4, learning_rate=0.1,\n                             random_state=42, eval_metric='logloss'),\n}\n```\n\n## Cross-Validation Comparison\n\n```python\nresults = {}\n\nfor name, model in models.items():\n    scores = cross_val_score(model, X_train, y_train, cv=5, scoring='roc_auc', n_jobs=-1)\n    results[name] = {\n        'mean_auc': scores.mean(),\n        'std_auc': scores.std(),\n    }\n    print(f'{name:25s} AUC: {scores.mean():.4f} ± {scores.std():.4f}')\n```\n\n**Expected output:**\n```\nLogistic Regression       AUC: 0.8985 ± 0.0035\nRandom Forest             AUC: 0.9067 ± 0.0042\nGradient Boosting         AUC: 0.9215 ± 0.0028\nXGBoost                   AUC: 0.9248 ± 0.0031\n```\n\n## Final Evaluation\n\n```python\n# Train the best model on full training set\nbest_model = models['XGBoost']\nbest_model.fit(X_train, y_train)\n\ny_pred = best_model.predict(X_test)\ny_proba = best_model.predict_proba(X_test)[:, 1]\n\nprint(classification_report(y_test, y_pred, target_names=['<=50K', '>50K']))\nprint(f'Test AUC: {roc_auc_score(y_test, y_proba):.4f}')\n```\n\n## Visualization\n\n```python\nimport matplotlib.pyplot as plt\n\nnames = list(results.keys())\naucs = [r['mean_auc'] for r in results.values()]\nstds = [r['std_auc'] for r in results.values()]\n\nfig, ax = plt.subplots(figsize=(10, 5))\ncolors = ['#94a3b8', '#94a3b8', '#94a3b8', '#2563EB']\nax.barh(names, aucs, xerr=stds, color=colors, edgecolor='black')\nax.set_xlabel('ROC AUC Score')\nax.set_title('Model Comparison (5-Fold CV)', fontweight='bold')\nax.set_xlim(0.88, 0.94)\nfor i, v in enumerate(aucs):\n    ax.text(v + 0.001, i, f'{v:.4f}', va='center')\nplt.tight_layout()\nplt.show()\n```\n\n## Challenge\n\nAdd a LightGBM model to the comparison. Then use `GridSearchCV` to tune the top 2 models and see if you can break AUC 0.93.",
+      "title": "Bonus Mission: The Long Jump Lab!",
+      "content_md": "# ⭐ Bonus Mission: The Long Jump Lab!\n\n<buddy mood=\"happy\">Let's collect real numbers and find all three averages!</buddy>\n\n<tryit title=\"Mission: Measure the jumps\">Somewhere safe, like a park or garden, have 5 people each do a standing long jump. Measure each jump in centimetres with a tape measure, and write the numbers down.</tryit>\n\n<!-- step -->\n\n## Crunch the numbers 🧮\n\n<tryit title=\"Mission: Find the averages\">Work out the **mean** (add and share), the **median** (put them in order and pick the middle) and the **mode** (most common, if any). Is there an outlier? Which average best describes a typical jump?</tryit>\n\n<quickcheck question=\"Jumps were 100, 110, 120, 130, 140 cm. What is the median?\" options=\"110|120|130|600\" answer=\"1\" explain=\"They're in order already, and 120 is in the middle.\"></quickcheck>\n\n<!-- step -->\n\n## Level 5 almost done! 🏁\n\n<pickword sentence=\"A value that's very different from the rest is an ___.\" options=\"outlier|outlet|owl\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! 3 out of 5 unlocks Level 6: cleaning messy data. 🧹</buddy>",
       "xp_reward": 25,
       "coins_reward": 10,
       "is_mandatory": false

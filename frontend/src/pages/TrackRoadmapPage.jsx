@@ -27,7 +27,8 @@ export default function TrackRoadmapPage() {
         if (!cached) setError(err.message);
       })
       .finally(() => setLoading(false));
-  }, [name, cached]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `cached` is a new object after every fetch; depending on it re-fetched in a loop
+  }, [name]);
 
   // Coming back from a finished level: bring the newly unlocked level into view
   useEffect(() => {

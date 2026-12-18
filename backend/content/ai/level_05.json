@@ -7,90 +7,90 @@
   },
   "level": {
     "number": 5,
-    "title": "The Transformer Revolution",
-    "description": "Understand the architecture that powers GPT, BERT, and every modern LLM — self-attention, encoder-decoder models, and the paradigm shift from sequence to parallelism.",
+    "title": "How Computers Read Words",
+    "description": "See how AI turns words into numbers, how chatbots guess one word at a time, and how a meaning map links similar words.",
     "quiz_data": [
       {
-        "question": "What is the core idea of self-attention?",
+        "question": "Before an AI can work with a sentence, what does it do first?",
         "options": [
-          "Each token decides how relevant every other token is when building its own representation",
-          "The model ignores word order completely",
-          "Only the last word in a sentence matters",
-          "Words are processed strictly one at a time"
-        ],
-        "correct_index": 0
-      },
-      {
-        "question": "What big advantage do Transformers have over RNNs?",
-        "options": [
-          "They need no data",
-          "They only work on short sentences",
-          "They process all tokens in parallel and capture long-range relationships more easily",
-          "They have no parameters"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "Why do Transformers need positional encodings?",
-        "options": [
-          "To compress the model",
-          "Attention on its own has no sense of word order",
-          "To translate between languages",
-          "To remove punctuation"
+          "Prints it out",
+          "Chops it into tokens and turns them into numbers",
+          "Translates it to French",
+          "Deletes the long words"
         ],
         "correct_index": 1
       },
       {
-        "question": "BERT is best described as…",
+        "question": "Your keyboard suggests 'you' after 'Happy birthday to'. Why?",
         "options": [
-          "A decoder-only model built to generate long stories",
-          "A convolutional network for images",
-          "A reinforcement learning agent",
-          "An encoder-only model that reads text in both directions — great for understanding tasks"
+          "It guessed randomly",
+          "Someone typed it for you",
+          "That word came next most often in the text it learned from",
+          "It reads your mind"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "How does a chatbot build its answer?",
+        "options": [
+          "One likely word at a time",
+          "By copying one website",
+          "By asking a librarian",
+          "All at once from a list"
+        ],
+        "correct_index": 0
+      },
+      {
+        "question": "On an AI's meaning map, which pair would be closest together?",
+        "options": [
+          "Puppy and engine",
+          "Banana and cloud",
+          "Car and happy",
+          "Puppy and dog"
         ],
         "correct_index": 3
       },
       {
-        "question": "How do GPT-style models generate text?",
+        "question": "Why should you double-check facts from a chatbot?",
         "options": [
-          "By predicting the next token, one at a time, based on everything before it",
-          "By copying sentences from the training data",
-          "By filling in a fixed template",
-          "By translating from an internal language"
+          "Chatbots are always lying",
+          "It can write things that sound right but are not true",
+          "Facts change every day",
+          "Chatbots can't write sentences"
         ],
-        "correct_index": 0
+        "correct_index": 1
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Attention Is All You Need",
-      "content_md": "# Attention Is All You Need\n\nThe 2017 paper \"Attention Is All You Need\" by Vaswani et al. introduced the Transformer architecture and changed AI forever.\n\n## The Problem with RNNs\n\nRNNs process tokens sequentially — one at a time. This creates two issues:\n\n| Problem | Impact |\n|---------|--------|\n| Sequential processing | Can't parallelize on GPUs |\n| Long-range dependencies | Information degrades over distance |\n\n## The Attention Mechanism\n\nAttention lets a model look at **all positions simultaneously** to decide what's important.\n\nGiven the sentence: \"The **cat** sat on the **mat** because **it** was tired.\"\n\nWhat does \"it\" refer to? Attention computes a relevance score between \"it\" and every other word:\n\n```\n\"it\" → \"cat\":  0.72  ← highest attention (\"it\" = \"cat\")\n\"it\" → \"mat\":  0.15\n\"it\" → \"sat\":  0.08\n\"it\" → \"the\":  0.05\n```\n\n## Query, Key, Value\n\nAttention uses three learnable projections:\n\n```\nQ (Query):  \"What am I looking for?\"\nK (Key):    \"What do I contain?\"\nV (Value):  \"What information do I provide?\"\n```\n\n```\nAttention(Q, K, V) = softmax(Q · K^T / √d_k) · V\n```\n\n```python\nimport torch\nimport torch.nn.functional as F\n\ndef scaled_dot_product_attention(Q, K, V):\n    d_k = Q.size(-1)\n    scores = torch.matmul(Q, K.transpose(-2, -1)) / (d_k ** 0.5)\n    weights = F.softmax(scores, dim=-1)\n    return torch.matmul(weights, V), weights\n\n# Example: seq_len=4, d_model=8\nQ = torch.randn(1, 4, 8)\nK = torch.randn(1, 4, 8)\nV = torch.randn(1, 4, 8)\n\noutput, attn_weights = scaled_dot_product_attention(Q, K, V)\nprint(f'Output shape: {output.shape}')  # (1, 4, 8)\nprint(f'Attention weights: {attn_weights.shape}')  # (1, 4, 4)\n```\n\n## Multi-Head Attention\n\nInstead of one attention function, use multiple \"heads\" that attend to different aspects:\n\n```python\nclass MultiHeadAttention(torch.nn.Module):\n    def __init__(self, d_model=512, n_heads=8):\n        super().__init__()\n        self.n_heads = n_heads\n        self.d_k = d_model // n_heads\n        \n        self.W_q = torch.nn.Linear(d_model, d_model)\n        self.W_k = torch.nn.Linear(d_model, d_model)\n        self.W_v = torch.nn.Linear(d_model, d_model)\n        self.W_o = torch.nn.Linear(d_model, d_model)\n    \n    def forward(self, Q, K, V):\n        batch_size = Q.size(0)\n        \n        # Project and split into heads\n        Q = self.W_q(Q).view(batch_size, -1, self.n_heads, self.d_k).transpose(1, 2)\n        K = self.W_k(K).view(batch_size, -1, self.n_heads, self.d_k).transpose(1, 2)\n        V = self.W_v(V).view(batch_size, -1, self.n_heads, self.d_k).transpose(1, 2)\n        \n        # Attention per head\n        attn_output, _ = scaled_dot_product_attention(Q, K, V)\n        \n        # Concatenate heads\n        attn_output = attn_output.transpose(1, 2).contiguous().view(batch_size, -1, self.n_heads * self.d_k)\n        return self.W_o(attn_output)\n```\n\nEach head can specialize: one might track syntax, another semantics, another co-reference.",
-      "xp_reward": 20,
-      "coins_reward": 5,
-      "is_mandatory": true
-    },
-    {
-      "order": 2,
-      "title": "The Transformer Architecture",
-      "content_md": "# The Transformer Architecture\n\nThe full Transformer consists of an **Encoder** (understands input) and a **Decoder** (generates output).\n\n## Encoder Block\n\n```\nInput Embeddings + Positional Encoding\n        │\n        ▼\n┌───────────────────────┐\n│  Multi-Head Attention  │ ← Self-attention\n│  Add & LayerNorm       │ ← Residual connection\n│  Feed-Forward Network  │ ← 2-layer MLP\n│  Add & LayerNorm       │ ← Residual connection\n└───────────────────────┘\n        │ ×N (e.g., 6 layers)\n        ▼\n   Encoded Representation\n```\n\n## Positional Encoding\n\nSince Transformers process all tokens in parallel, they have no inherent notion of order. Positional encodings inject position information:\n\n```python\nimport torch\nimport math\n\ndef positional_encoding(seq_len, d_model):\n    pe = torch.zeros(seq_len, d_model)\n    position = torch.arange(0, seq_len).unsqueeze(1).float()\n    div_term = torch.exp(torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model))\n    \n    pe[:, 0::2] = torch.sin(position * div_term)  # even indices\n    pe[:, 1::2] = torch.cos(position * div_term)  # odd indices\n    return pe\n\n# Each position gets a unique pattern\npe = positional_encoding(100, 512)  # (100, 512)\n```\n\n## Decoder Block\n\nThe decoder adds **masked self-attention** — each position can only attend to earlier positions (no peeking at future tokens):\n\n```\nOutput Embeddings + Positional Encoding\n        │\n        ▼\n┌───────────────────────┐\n│  Masked Self-Attention │ ← Can't look ahead\n│  Add & LayerNorm       │\n│  Cross-Attention       │ ← Attends to encoder output\n│  Add & LayerNorm       │\n│  Feed-Forward Network  │\n│  Add & LayerNorm       │\n└───────────────────────┘\n        │ ×N\n        ▼\n    Linear → Softmax → Next Token\n```\n\n## Model Variants\n\n| Model | Architecture | Task |\n|-------|-------------|------|\n| BERT | Encoder only | Understanding (classification, NER) |\n| GPT | Decoder only | Generation (text, code) |\n| T5 | Encoder-Decoder | Both (translation, summarization) |\n| LLaMA | Decoder only | General purpose |\n\n## Scale of Modern Models\n\n| Model | Parameters | Training Data | Training Cost |\n|-------|-----------|--------------|---------------|\n| BERT-base | 110M | 16GB text | ~$5k |\n| GPT-3 | 175B | 570GB text | ~$4.6M |\n| GPT-4 | ~1.8T (est.) | Unknown | ~$100M (est.) |\n| LLaMA-3 70B | 70B | 15T tokens | Unknown |\n\nThe trend is clear: more parameters + more data = better performance (so far).",
-      "xp_reward": 20,
-      "coins_reward": 5,
-      "is_mandatory": true
-    },
-    {
-      "order": 3,
-      "title": "BERT vs GPT: Encoders vs Decoders",
-      "content_md": "# BERT vs GPT: Encoders vs Decoders\n\nBERT and GPT represent two fundamental approaches to using Transformers.\n\n## BERT: Bidirectional Encoder\n\nBERT reads text in **both directions** simultaneously. It sees the full context.\n\n**Training objective — Masked Language Modeling (MLM):**\n```\nInput:  \"The [MASK] sat on the mat\"\nTarget: \"The cat sat on the mat\"\n```\n\n```python\nfrom transformers import pipeline\n\nfill_mask = pipeline('fill-mask', model='bert-base-uncased')\nresults = fill_mask('The [MASK] sat on the mat.')\nfor r in results[:3]:\n    print(f\"{r['token_str']:10s} → {r['score']:.3f}\")\n# cat        → 0.452\n# dog        → 0.123\n# boy        → 0.067\n```\n\n**Best for:**\n- Text classification (sentiment, spam)\n- Named Entity Recognition (NER)\n- Question answering (extractive)\n- Semantic similarity\n\n## GPT: Autoregressive Decoder\n\nGPT reads text **left-to-right** only. It predicts the next token.\n\n**Training objective — Causal Language Modeling:**\n```\nInput:  \"The cat sat\"\nTarget: \"on\"  (predict next word)\n```\n\n```python\nfrom transformers import pipeline\n\ngenerator = pipeline('text-generation', model='gpt2')\nresult = generator('Machine learning is', max_length=50, num_return_sequences=1)\nprint(result[0]['generated_text'])\n```\n\n**Best for:**\n- Text generation\n- Code generation\n- Chatbots\n- Creative writing\n\n## Head-to-Head Comparison\n\n| Feature | BERT | GPT |\n|---------|------|-----|\n| Direction | Bidirectional | Left-to-right |\n| Architecture | Encoder only | Decoder only |\n| Training | Masked tokens | Next token prediction |\n| Strength | Understanding | Generation |\n| Context | Sees full sentence | Sees only preceding text |\n| Use case | Classification, NER | Chat, completion |\n\n## Using Pre-Trained Models\n\n```python\nfrom transformers import AutoTokenizer, AutoModel\n\n# BERT for embeddings\ntokenizer = AutoTokenizer.from_pretrained('bert-base-uncased')\nmodel = AutoModel.from_pretrained('bert-base-uncased')\n\ntext = \"Transformers revolutionized NLP.\"\ninputs = tokenizer(text, return_tensors='pt')\n\nimport torch\nwith torch.no_grad():\n    outputs = model(**inputs)\n    # Use [CLS] token embedding for classification\n    cls_embedding = outputs.last_hidden_state[:, 0, :]  # (1, 768)\n```\n\n## The Convergence\n\nModern LLMs blur the line. Models like T5 and Gemini use encoder-decoder architectures or unified approaches that handle both understanding and generation. The field is converging toward \"foundation models\" that do everything.",
+      "title": "Words Into Numbers",
+      "content_md": "# Words Into Numbers 🔤\n\n<buddy mood=\"think\">Remember how pictures become numbers? Words have to become numbers too, because numbers are all a computer really understands!</buddy>\n\nWhen an AI reads a sentence, it first chops it into small pieces called **tokens**. A token is often a whole word, but long words can be split into parts:\n\n- *I love pizza* ➜ **I** · **love** · **pizza**\n- *unbelievable* ➜ **un** · **believ** · **able**\n\nThen every token gets its own **number**, like a giant dictionary where each word has an ID.\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"X-AWdfSFCHQ\"></watch>\n\n<!-- step -->\n\n## Chop it up ✂️\n\n<quickcheck question=\"What is a token?\" options=\"A coin for an arcade game|A small piece of text, often a word or part of a word|A secret password|A whole book\" answer=\"1\" explain=\"AIs read text as tokens: small chunks that each get a number.\"></quickcheck>\n\n<sortit prompt=\"Put the steps in order for how an AI starts reading a sentence.\" items=\"Get the sentence|Chop it into tokens|Turn each token into a number|Look for patterns in the numbers\" hint=\"You can't number the pieces before you chop them.\" explain=\"Sentence, tokens, numbers, patterns. Only then can the AI work with words.\"></sortit>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
+      "order": 2,
+      "title": "Guess the Next Word",
+      "content_md": "# Guess the Next Word 🔮\n\n<buddy mood=\"wow\">You've probably used a word-guessing AI today. When your phone keyboard suggests the next word, that's AI!</buddy>\n\nType *Happy birthday to...* and your keyboard suggests **you**. Why? Because in all the text it learned from, *you* came next most often.\n\nThat's the big idea behind chatbots too. A **chatbot** is a giant next-word guesser. It learned from an enormous amount of text, and it builds its answer **one word at a time**, always picking a likely next word.\n\n<!-- step -->\n\n## Be the keyboard ⌨️\n\n<pickword sentence=\"Once upon a ___\" options=\"time|banana|Tuesday\" answer=\"0\" explain=\"In stories, time almost always comes next. That's the pattern an AI would learn.\"></pickword>\n\n<pickword sentence=\"Peanut butter and ___ sandwich\" options=\"jelly|socks|engine\" answer=\"0\" explain=\"Jelly (or jam!) is the most common word after peanut butter and. You just predicted like an AI.\"></pickword>\n\n<pickword sentence=\"Twinkle, twinkle, little ___\" options=\"star|car|chair\" answer=\"0\"></pickword>\n\n<!-- step -->\n\n## Why chatbots can be wrong 🤷\n\nBecause a chatbot picks words that **sound** likely, it can sometimes write things that sound right but are **not true**. This is called **making things up** (AI experts call it *hallucinating*).\n\n<flipcard front=\"🤔 A chatbot confidently says a famous painter was born in 2010. Why could that happen?\" back=\"It is guessing likely-sounding words, not looking up facts. Sometimes the words sound confident but are wrong. Always double-check important facts!\"></flipcard>\n\n<quickcheck question=\"How does a chatbot write its answer?\" options=\"It copies one web page|It picks one likely next word at a time|It asks a human to type|It reads your mind\" answer=\"1\" explain=\"Chatbots build answers one token at a time, based on patterns from huge amounts of text.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
+      "is_mandatory": true
+    },
+    {
+      "order": 3,
+      "title": "Words With Meaning",
+      "content_md": "# Words With Meaning 🗺️\n\n<buddy mood=\"happy\">How does an AI know that *puppy* and *dog* are related? It gives words a place on a giant **meaning map**!</buddy>\n\nImagine a huge map where every word has a spot. Words with **similar meanings** are placed **close together**:\n\n- 🐶 *dog*, *puppy*, *pup* are neighbours\n- 🍎 *apple*, *banana*, *fruit* are in another corner\n- 🚗 *car*, *bus*, *train* are somewhere else\n\nThe AI builds this map by noticing which words appear in similar sentences.\n\n<!-- step -->\n\n## Who are the neighbours? 🏘️\n\n<sortbins prompt=\"Put each word in the part of the meaning map where it belongs.\" bins=\"Animals 🐾|Food 🍕|Transport 🚌\" items=\"kitten::0|pizza::1|bicycle::2|puppy::0|sandwich::1|aeroplane::2|parrot::0|noodles::1\" explain=\"Words with similar meanings live close together on the AI's meaning map.\"></sortbins>\n\n<!-- step -->\n\n## Language AI around you 🌐\n\n- 🌍 **Translation apps** turn one language into another\n- 🎙️ **Voice typing** turns your speech into words\n- ✉️ **Spam filters** read emails to spot junk\n- 🤖 **Chatbots** answer questions and help write\n\n<quickcheck question=\"On the meaning map, which word would sit closest to 'happy'?\" options=\"Table|Joyful|Seven|Rain\" answer=\"1\" hint=\"Which word means almost the same thing?\" explain=\"Joyful means almost the same as happy, so they are neighbours on the map.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
+      "is_mandatory": true
+    },
+    {
       "order": 4,
-      "title": "Hands-On: Fine-Tune BERT for Sentiment",
-      "content_md": "# Hands-On: Fine-Tune BERT for Sentiment Classification\n\nFine-tune a pre-trained BERT model to classify movie reviews — achieving 90%+ accuracy with minimal training.\n\n## Setup\n\n```python\nfrom transformers import (\n    AutoTokenizer, AutoModelForSequenceClassification,\n    TrainingArguments, Trainer\n)\nfrom datasets import load_dataset\nimport numpy as np\n\n# Load IMDB dataset from Hugging Face\ndataset = load_dataset('imdb')\nprint(dataset)\n# DatasetDict({\n#   train: Dataset(num_rows=25000),\n#   test: Dataset(num_rows=25000),\n# })\n```\n\n## Tokenize\n\n```python\ntokenizer = AutoTokenizer.from_pretrained('bert-base-uncased')\n\ndef tokenize_function(examples):\n    return tokenizer(\n        examples['text'],\n        padding='max_length',\n        truncation=True,\n        max_length=256,\n    )\n\ntokenized = dataset.map(tokenize_function, batched=True)\n\n# Use a smaller subset for faster training\ntrain_dataset = tokenized['train'].shuffle(seed=42).select(range(5000))\ntest_dataset = tokenized['test'].shuffle(seed=42).select(range(1000))\n```\n\n## Load Pre-Trained Model\n\n```python\nmodel = AutoModelForSequenceClassification.from_pretrained(\n    'bert-base-uncased',\n    num_labels=2,  # positive / negative\n)\n\n# BERT has 110M parameters. We're fine-tuning ALL of them.\nprint(f'Parameters: {sum(p.numel() for p in model.parameters()):,}')\n```\n\n## Training\n\n```python\ndef compute_metrics(eval_pred):\n    logits, labels = eval_pred\n    predictions = np.argmax(logits, axis=-1)\n    accuracy = (predictions == labels).mean()\n    return {'accuracy': accuracy}\n\ntraining_args = TrainingArguments(\n    output_dir='./results',\n    num_train_epochs=3,\n    per_device_train_batch_size=16,\n    per_device_eval_batch_size=64,\n    eval_strategy='epoch',\n    save_strategy='epoch',\n    learning_rate=2e-5,\n    weight_decay=0.01,\n    load_best_model_at_end=True,\n)\n\ntrainer = Trainer(\n    model=model,\n    args=training_args,\n    train_dataset=train_dataset,\n    eval_dataset=test_dataset,\n    compute_metrics=compute_metrics,\n)\n\ntrainer.train()\n```\n\n**Expected:** ~90-92% accuracy after 3 epochs on just 5000 training samples!\n\n## Inference\n\n```python\nfrom transformers import pipeline\n\nclassifier = pipeline('sentiment-analysis', model=model, tokenizer=tokenizer)\n\nreviews = [\n    \"This movie was absolutely fantastic! Best I've seen all year.\",\n    \"Terrible acting, boring plot. Complete waste of time.\",\n    \"It was okay, nothing special but not bad either.\",\n]\n\nfor review in reviews:\n    result = classifier(review)[0]\n    label = 'Positive' if result['label'] == 'LABEL_1' else 'Negative'\n    print(f'{label} ({result[\"score\"]:.2%}): {review[:50]}...')\n```\n\n## Key Insight\n\nWith just 5000 examples and 3 epochs of fine-tuning, BERT achieves 90%+ accuracy — compared to 85% for an LSTM trained from scratch on 25000 examples. That's the power of transfer learning with Transformers.\n\n## Challenge\n\nTry fine-tuning `distilbert-base-uncased` instead — it's 40% smaller and 60% faster. How much accuracy do you lose?",
+      "title": "Bonus Mission: The Next-Word Game!",
+      "content_md": "# ⭐ Bonus Mission: The Next-Word Game!\n\n<buddy mood=\"happy\">Let's play a game that shows exactly how chatbots write!</buddy>\n\n<tryit title=\"Mission: Story, one word at a time\">Sit in a circle with friends or family. One person says the first word of a story, like *Yesterday*. The next person adds **one** word, then the next, and so on. Each person must pick a word that makes sense with the words before. Keep going for 30 words. You're all acting like a chatbot!</tryit>\n\n<!-- step -->\n\n## What did you notice? 🧐\n\n<tryit title=\"Mission: Spot the silly bits\">Look back at your story. Did it sometimes go off in a strange direction, even though each word made sense on its own? Chatbots do this too! Every word fits, but the whole thing can still drift or be untrue.</tryit>\n\n<quickcheck question=\"In the story game, why did the story sometimes get silly?\" options=\"Everyone picked words that fit the last few words, without a plan for the facts|The game was broken|Words were picked by a dice|Nobody was listening\" answer=\"0\" explain=\"Picking a likely next word doesn't guarantee the whole story is true or sensible, just like a chatbot.\"></quickcheck>\n\n<!-- step -->\n\n## Level 5 almost done! 🏁\n\n<pickword sentence=\"AI chops text into small pieces called ___.\" options=\"tokens|tickets|tacos\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! Get 3 out of 5 to unlock Level 6: smart helpers all around you. 🏠</buddy>",
       "xp_reward": 25,
       "coins_reward": 10,
       "is_mandatory": false

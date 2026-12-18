@@ -73,8 +73,8 @@ export default function TrackSelectionPage() {
 
         <p className="mt-8 max-w-2xl border-l-4 border-primary pl-4 bg-surface p-4 border-y-2 border-r-2 border-ink text-muted"
            style={{ boxShadow: 'var(--shadow-brutal-sm)' }}>
-          Select your specialized discipline. Your path dictates your curriculum,
-          terminal access rights, and ultimate rank. Choose wisely.
+          Pick the adventure you want to start with. Each track has 10 levels,
+          and you can try the others any time.
         </p>
       </header>
 

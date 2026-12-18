@@ -7,90 +7,90 @@
   },
   "level": {
     "number": 5,
-    "title": "Kubernetes & Orchestration",
-    "description": "Orchestrate containers at scale — understand Pods, Deployments, Services, and Ingress to run production workloads on Kubernetes clusters.",
+    "title": "How a Website Reaches You",
+    "description": "Slow down the split second after you press Enter, meet the three ingredients of every web page, and see how nearby copies make websites fast.",
     "quiz_data": [
       {
-        "question": "What is the smallest deployable unit in Kubernetes?",
+        "question": "What happens right after you type a web address?",
         "options": [
-          "Node",
-          "Pod",
-          "Cluster",
-          "Namespace"
+          "The page appears instantly with no steps",
+          "DNS looks up the server's number address",
+          "The server sends a text message",
+          "Your computer restarts"
         ],
         "correct_index": 1
       },
       {
-        "question": "What does a Deployment do?",
+        "question": "What does the padlock next to a web address mean?",
         "options": [
-          "Stores secrets",
-          "Keeps the desired number of Pod replicas running and handles rolling updates",
-          "Builds Docker images",
-          "Opens SSH sessions"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "A Pod managed by a Deployment crashes. What happens?",
-        "options": [
-          "The whole cluster stops",
-          "Nothing until an admin intervenes",
-          "Kubernetes replaces it to get back to the desired state",
-          "The Deployment is deleted"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What does a Kubernetes Service provide?",
-        "options": [
-          "A stable network address that load-balances across a set of Pods",
-          "A Docker registry",
-          "A billing dashboard",
-          "Persistent disk storage"
+          "The connection is scrambled so others can't read it",
+          "The site is closed",
+          "The site is for adults only",
+          "The page is loading"
         ],
         "correct_index": 0
       },
       {
-        "question": "What is an Ingress for?",
+        "question": "Which ingredient makes a page react when you click a button?",
         "options": [
-          "Storing logs",
-          "Scheduling Pods onto nodes",
-          "Encrypting disks",
-          "Routing external HTTP(S) traffic to Services by host name or path"
+          "HTML",
+          "CSS",
+          "DNS",
+          "JavaScript"
         ],
         "correct_index": 3
+      },
+      {
+        "question": "What does a CDN do?",
+        "options": [
+          "Deletes old videos",
+          "Makes your screen brighter",
+          "Keeps copies of files near users so they load faster",
+          "Writes HTML for you"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "CSS is like a web page's...",
+        "options": [
+          "Skeleton",
+          "Clothes",
+          "Muscles",
+          "Address"
+        ],
+        "correct_index": 1
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Kubernetes Architecture & Core Concepts",
-      "content_md": "# Kubernetes Architecture & Core Concepts\n\nKubernetes (K8s) is the industry standard for container orchestration. It automates deployment, scaling, and management of containerized applications.\n\n## Why Kubernetes?\n\nDocker runs containers on a single machine. But in production you need:\n- **Multiple machines** for redundancy\n- **Auto-scaling** for traffic spikes\n- **Self-healing** when containers crash\n- **Rolling updates** with zero downtime\n- **Service discovery** so containers find each other\n\nKubernetes does all of this.\n\n## Architecture\n\n```\n┌─── Control Plane ──────────────────────────┐\n│  API Server   Scheduler   Controller Mgr   │\n│  etcd (state store)                        │\n└────────────────────────────────────────────┘\n         │              │              │\n┌────────┴──┐  ┌────────┴──┐  ┌────────┴──┐\n│  Node 1   │  │  Node 2   │  │  Node 3   │\n│  kubelet  │  │  kubelet  │  │  kubelet  │\n│  Pod Pod  │  │  Pod Pod  │  │  Pod Pod  │\n└───────────┘  └───────────┘  └───────────┘\n```\n\n| Component | Role |\n|-----------|------|\n| API Server | Front door — all commands go through here |\n| etcd | Key-value store holding all cluster state |\n| Scheduler | Decides which node runs each Pod |\n| Controller Manager | Ensures desired state matches actual state |\n| kubelet | Agent on each node, runs Pods |\n| kube-proxy | Network routing on each node |\n\n## Core Resources\n\n| Resource | What It Is | Analogy |\n|----------|-----------|--------|\n| **Pod** | Smallest deployable unit (1+ containers) | A single apartment |\n| **Deployment** | Manages Pod replicas & updates | A building manager |\n| **Service** | Stable network endpoint for Pods | A phone number |\n| **Ingress** | HTTP routing from outside the cluster | A reception desk |\n| **ConfigMap** | Configuration data | Sticky notes |\n| **Secret** | Sensitive data (base64 encoded) | A safe |\n\n## kubectl Essentials\n\n```bash\n# Cluster info\nkubectl cluster-info\nkubectl get nodes\n\n# List resources\nkubectl get pods\nkubectl get deployments\nkubectl get services\n\n# Describe a resource\nkubectl describe pod my-pod\n\n# View logs\nkubectl logs my-pod -f\n\n# Execute into a Pod\nkubectl exec -it my-pod -- /bin/bash\n\n# Apply a YAML manifest\nkubectl apply -f deployment.yaml\n\n# Delete a resource\nkubectl delete -f deployment.yaml\n```",
+      "title": "Typing a Web Address",
+      "content_md": "# Typing a Web Address ⌨️\n\n<buddy mood=\"wow\">You type a web address and press Enter. Less than a second later, the page appears. Let's slow that down and see what really happens!</buddy>\n\n1. ⌨️ You type a **web address**, like *www.example.com*\n2. 📖 **DNS** looks up the number address of the server (remember Level 2?)\n3. 📨 Your browser sends a **request** to that server: *Please send me the home page!*\n4. 🖥️ The server sends back the page's files as packets\n5. 🎨 Your browser puts the files together and shows the page\n\n<!-- step -->\n\n## Load the page 🔁\n\n<sortit prompt=\"Put the steps of loading a website in order.\" items=\"Type the web address|DNS finds the server's number address|The browser sends a request|The server sends back the files|The browser shows the page\" hint=\"You can't contact the server until you know its address.\" explain=\"Type, look up, request, receive, show. All in less than a second!\"></sortit>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"kBXQZMmiA4s\"></watch>\n\n<!-- step -->\n\n## The padlock 🔒\n\nLook at the address bar. Do you see a **padlock** and *https*? The **s** stands for **secure**. It means the messages between you and the website are scrambled, so nobody in between can read them.\n\n<quickcheck question=\"What does the padlock next to a web address mean?\" options=\"The website is closed|Messages between you and the website are scrambled so others can't read them|The website is always honest|You must pay to enter\" answer=\"1\" explain=\"The padlock means the connection is secure. It doesn't prove the website is trustworthy, though!\"></quickcheck>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Pods, Deployments & ReplicaSets",
-      "content_md": "# Pods, Deployments & ReplicaSets\n\n## Pods\n\nA Pod is the smallest unit in Kubernetes — a wrapper around one or more containers that share networking and storage.\n\n```yaml\n# pod.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: my-app\n  labels:\n    app: web\nspec:\n  containers:\n    - name: web\n      image: nginx:latest\n      ports:\n        - containerPort: 80\n      resources:\n        requests:\n          memory: \"64Mi\"\n          cpu: \"250m\"\n        limits:\n          memory: \"128Mi\"\n          cpu: \"500m\"\n```\n\nYou rarely create Pods directly. Instead, use Deployments.\n\n## Deployments\n\nA Deployment manages a set of identical Pods, handling scaling, updates, and self-healing:\n\n```yaml\n# deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-app\nspec:\n  replicas: 3    # Run 3 identical Pods\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n        - name: web\n          image: my-app:2.0\n          ports:\n            - containerPort: 8000\n          env:\n            - name: DATABASE_URL\n              valueFrom:\n                secretKeyRef:\n                  name: db-secret\n                  key: url\n          readinessProbe:\n            httpGet:\n              path: /health\n              port: 8000\n            initialDelaySeconds: 5\n            periodSeconds: 10\n```\n\n```bash\nkubectl apply -f deployment.yaml\nkubectl get pods\n# NAME                       READY   STATUS\n# web-app-6d8f9b7c4-abc12   1/1     Running\n# web-app-6d8f9b7c4-def34   1/1     Running\n# web-app-6d8f9b7c4-ghi56   1/1     Running\n```\n\n## Self-Healing\n\nIf a Pod crashes, Kubernetes automatically restarts it:\n\n```bash\n# Kill a Pod\nkubectl delete pod web-app-6d8f9b7c4-abc12\n\n# K8s immediately creates a replacement\nkubectl get pods  # Still 3 Pods running!\n```\n\n## Rolling Updates\n\nUpdate your app with zero downtime:\n\n```bash\n# Update the image\nkubectl set image deployment/web-app web=my-app:3.0\n\n# Watch the rollout\nkubectl rollout status deployment/web-app\n\n# Rollback if something goes wrong\nkubectl rollout undo deployment/web-app\n```\n\n## Scaling\n\n```bash\n# Manual scaling\nkubectl scale deployment/web-app --replicas=10\n\n# Auto-scaling based on CPU\nkubectl autoscale deployment/web-app --min=3 --max=20 --cpu-percent=70\n```",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "What a Web Page Is Made Of",
+      "content_md": "# What a Web Page Is Made Of 🧱\n\n<buddy mood=\"happy\">Every web page is built from three main ingredients. Think of a web page like a person!</buddy>\n\n- 🦴 **HTML** is the **skeleton**: the headings, paragraphs, pictures and buttons\n- 👕 **CSS** is the **clothes**: colours, fonts, sizes and layout\n- 💪 **JavaScript** is the **muscles**: it makes things move and react when you click\n\nThe page you're reading right now uses all three!\n\n<!-- step -->\n\n## Which ingredient? 🧪\n\n<sortbins prompt=\"Which ingredient does each job?\" bins=\"HTML 🦴|CSS 👕|JavaScript 💪\" items=\"Making the heading say Welcome::0|Turning the background blue::1|Showing a message when you click a button::2|Adding a picture to the page::0|Choosing a bigger, bolder font::1|Checking your quiz answer when you tap it::2\" hint=\"Is it what's on the page, how it looks, or what it does?\" explain=\"HTML is what's there, CSS is how it looks, and JavaScript is what it does.\"></sortbins>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<pickword sentence=\"The ingredient that controls colours and fonts is ___.\" options=\"CSS|DNS|USB\" answer=\"0\"></pickword>\n\n<flipcard front=\"🤔 Where do HTML, CSS and JavaScript files live?\" back=\"On a server! When you visit a website, the server sends these files to your browser, which builds the page you see.\"></flipcard>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Services, Ingress & Networking",
-      "content_md": "# Services, Ingress & Networking\n\nPods are ephemeral — they get new IPs when they restart. Services provide stable networking.\n\n## Service Types\n\n| Type | Exposes | Use Case |\n|------|---------|----------|\n| ClusterIP | Internal only | Backend APIs, databases |\n| NodePort | On each node's IP:port | Development, testing |\n| LoadBalancer | Via cloud load balancer | Production web traffic |\n\n### ClusterIP (Internal)\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: api-service\nspec:\n  type: ClusterIP\n  selector:\n    app: api\n  ports:\n    - port: 80\n      targetPort: 8000\n```\n\nOther Pods reach this via `http://api-service:80`.\n\n### LoadBalancer (External)\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: web-service\nspec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 8000\n```\n\n```bash\nkubectl get svc web-service\n# NAME          TYPE           EXTERNAL-IP      PORT(S)\n# web-service   LoadBalancer   34.123.45.67     80:31234/TCP\n```\n\n## Ingress\n\nIngress routes HTTP traffic to different Services based on hostname or path:\n\n```yaml\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: app-ingress\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\nspec:\n  rules:\n    - host: api.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: api-service\n                port:\n                  number: 80\n    - host: app.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: web-service\n                port:\n                  number: 80\n```\n\n## Complete Traffic Flow\n\n```\nUser → DNS → Cloud Load Balancer → Ingress Controller\n  → Ingress Rules → Service → Pod (container)\n```\n\n## ConfigMaps & Secrets\n\n```yaml\n# configmap.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-config\ndata:\n  LOG_LEVEL: \"info\"\n  MAX_CONNECTIONS: \"100\"\n\n---\n# secret.yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  name: db-secret\ntype: Opaque\nstringData:\n  url: postgres://user:pass@db:5432/mydb\n```\n\n```yaml\n# Use in Deployment\nenvFrom:\n  - configMapRef:\n      name: app-config\n  - secretRef:\n      name: db-secret\n```",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Fast From Faraway",
+      "content_md": "# Fast From Faraway 🚀\n\n<buddy mood=\"think\">If a website's server is on the other side of the world, why do popular videos still load so fast? The secret is copies stored **near you**!</buddy>\n\nBig websites use a **CDN**, which stands for *content delivery network*. It keeps **copies** of popular files, like videos and pictures, on servers in many cities around the world.\n\nWhen you ask for a video, it comes from the **nearest** copy instead of the faraway original.\n\nIt's like a shop keeping popular toys in a **local warehouse**, so you don't have to wait for a delivery from another country.\n\n<!-- step -->\n\n## Near or far? 🗺️\n\n<quickcheck question=\"A popular video's original server is in another country, but a CDN copy is in your city. Where will the video most likely come from?\" options=\"The faraway original server|The CDN copy in your city|A satellite|Your friend's phone\" answer=\"1\" explain=\"CDNs send you the nearest copy, so it arrives faster.\"></quickcheck>\n\n<sortbins prompt=\"Does each one make a website load faster or slower?\" bins=\"Faster ⚡|Slower 🐢\" items=\"A copy of the video stored in your city::0|A huge picture that wasn't made smaller::1|A server on the other side of the world with no copies::1|Smaller, squeezed image files::0|A very slow Wi-Fi connection::1|Fewer files to download::0\" explain=\"Nearby copies, smaller files and fewer files make pages faster. Long distances and huge files slow them down.\"></sortbins>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: Deploy a Microservice to K8s",
-      "content_md": "# Hands-On: Deploy a Microservice to K8s\n\nDeploy a complete application stack — web frontend, API backend, and database — to a local Kubernetes cluster using Minikube.\n\n## Setup Minikube\n\n```bash\n# Install Minikube\nbrew install minikube\n\n# Start a local cluster\nminikube start --driver=docker --memory=4096\n\n# Verify\nkubectl get nodes\n# NAME       STATUS   ROLES           AGE\n# minikube   Ready    control-plane   30s\n```\n\n## Step 1: Database (PostgreSQL)\n\n```yaml\n# postgres.yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  name: postgres-secret\nstringData:\n  POSTGRES_PASSWORD: mysecretpassword\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: postgres\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: postgres\n  template:\n    metadata:\n      labels:\n        app: postgres\n    spec:\n      containers:\n        - name: postgres\n          image: postgres:16\n          ports:\n            - containerPort: 5432\n          envFrom:\n            - secretRef:\n                name: postgres-secret\n          env:\n            - name: POSTGRES_DB\n              value: myapp\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: postgres\nspec:\n  selector:\n    app: postgres\n  ports:\n    - port: 5432\n```\n\n## Step 2: API Backend\n\n```yaml\n# api.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: api\n  template:\n    metadata:\n      labels:\n        app: api\n    spec:\n      containers:\n        - name: api\n          image: my-api:1.0\n          ports:\n            - containerPort: 8000\n          env:\n            - name: DATABASE_URL\n              value: postgres://postgres:mysecretpassword@postgres:5432/myapp\n          readinessProbe:\n            httpGet:\n              path: /health\n              port: 8000\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: api\nspec:\n  selector:\n    app: api\n  ports:\n    - port: 80\n      targetPort: 8000\n```\n\n## Step 3: Deploy Everything\n\n```bash\nkubectl apply -f postgres.yaml\nkubectl apply -f api.yaml\n\n# Watch Pods come up\nkubectl get pods -w\n\n# Check everything is healthy\nkubectl get all\n```\n\n## Step 4: Access the Application\n\n```bash\n# Expose via Minikube\nminikube service api --url\n# http://192.168.49.2:31234\n\ncurl http://192.168.49.2:31234/health\n# {\"status\": \"healthy\"}\n```\n\n## Step 5: Scale & Test Resilience\n\n```bash\n# Scale to 5 replicas\nkubectl scale deployment/api --replicas=5\n\n# Kill a Pod and watch it recover\nkubectl delete pod api-xxxxx\nkubectl get pods  # New Pod automatically created!\n```\n\n## Challenge\n\nAdd an Ingress resource that routes `/api/*` to the API service and `/` to a frontend service. Use the NGINX Ingress controller.",
+      "title": "Bonus Mission: Peek Behind a Web Page!",
+      "content_md": "# ⭐ Bonus Mission: Peek Behind a Web Page!\n\n<buddy mood=\"happy\">Let's look at the real ingredients of a web page!</buddy>\n\n<tryit title=\"Mission: View the source\">With a grown-up, open a simple website on a laptop or desktop computer. Right-click on an empty part of the page and choose **View Page Source**. You'll see the page's HTML: lots of words inside pointy brackets. Can you find the page's main heading in the code?</tryit>\n\n<!-- step -->\n\n## Design on paper 🎨\n\n<tryit title=\"Mission: Plan your own web page\">On paper, design a web page about your favourite animal. Label three parts: what goes in the **HTML** (the heading, a picture, a paragraph), what the **CSS** does (colours, font) and what the **JavaScript** could do (a button that shows a fun fact). Keep your plan safe for later!</tryit>\n\n<quickcheck question=\"In your plan, a button that shows a fun fact when clicked would use...\" options=\"Only CSS|JavaScript|DNS|A CDN\" answer=\"1\" explain=\"Reacting to clicks is JavaScript's job.\"></quickcheck>\n\n<!-- step -->\n\n## Level 5 almost done! 🏁\n\n<pickword sentence=\"The skeleton of a web page is written in ___.\" options=\"HTML|HTTP|HD\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! 3 out of 5 unlocks Level 6: what happens when everyone shows up at once. 🎟️</buddy>",
       "xp_reward": 25,
       "coins_reward": 10,
       "is_mandatory": false

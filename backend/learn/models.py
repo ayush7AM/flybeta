@@ -131,13 +131,25 @@ class CapstoneSubmission(models.Model):
         ('failed', 'Failed'),
     )
 
+    KIND_CHOICES = (
+        ('github', 'GitHub repository'),
+        ('project', 'Guided project'),
+    )
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='capstone_submissions')
     domain = models.ForeignKey(Domain, on_delete=models.CASCADE, related_name='capstone_submissions')
-    github_url = models.URLField(help_text="URL to the user's GitHub repository")
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default='github')
+    github_url = models.URLField(blank=True, default='', help_text="URL to the user's GitHub repository (github kind)")
+    # Guided project (kids' Level 10): which project, its name, and the learner's answers
+    project_choice = models.CharField(max_length=30, blank=True, default='')
+    project_title = models.CharField(max_length=80, blank=True, default='')
+    answers = models.JSONField(default=list, blank=True, help_text='[{id, question, answer}, …]')
+    review = models.JSONField(default=dict, blank=True, help_text='{stars, wish, badge} or {needs_more}')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     ai_feedback = models.TextField(blank=True, null=True, help_text="Markdown formatted AI feedback")
     score = models.IntegerField(blank=True, null=True, help_text="0-100 score")
     passed = models.BooleanField(default=False)
+    reward = models.JSONField(null=True, blank=True, help_text='XP/coins/certificate given when this submission passed')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

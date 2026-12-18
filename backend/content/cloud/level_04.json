@@ -7,91 +7,91 @@
   },
   "level": {
     "number": 4,
-    "title": "Containers & Docker",
-    "description": "Package applications with their dependencies into portable, reproducible containers — the technology that revolutionized software delivery.",
+    "title": "Servers: Computers That Never Sleep",
+    "description": "Discover how servers answer requests like waiters in a café, how data centres keep them running day and night, and how one server becomes many virtual computers.",
     "quiz_data": [
       {
-        "question": "What is the key difference between containers and virtual machines?",
+        "question": "What does a server do?",
         "options": [
-          "Containers share the host OS kernel, so they are lighter and start faster",
-          "Containers each include a full operating system",
-          "VMs cannot run Linux",
-          "Containers only run on Windows"
-        ],
-        "correct_index": 0
-      },
-      {
-        "question": "What is a Dockerfile?",
-        "options": [
-          "A running container",
-          "A log file",
-          "A list of instructions for building an image",
-          "A Kubernetes setting"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "Why copy and install dependencies before copying your app code in a Dockerfile?",
-        "options": [
-          "It is required syntax",
-          "Unchanged layers are cached, so rebuilds after code edits are much faster",
-          "It makes the image public",
-          "It encrypts the code"
+          "Takes photos",
+          "Answers requests from other computers",
+          "Charges phones",
+          "Prints documents"
         ],
         "correct_index": 1
       },
       {
-        "question": "What do multi-stage builds achieve?",
+        "question": "When your phone asks for a video, the phone is the...",
         "options": [
-          "Running several apps in one container",
-          "Building on multiple computers",
-          "Splitting a database",
-          "Small final images that leave build tools behind"
+          "Client",
+          "Server",
+          "Router",
+          "Data centre"
+        ],
+        "correct_index": 0
+      },
+      {
+        "question": "Why do servers run all day and night?",
+        "options": [
+          "They can't be switched off",
+          "Electricity is free at night",
+          "People use the internet at every hour around the world",
+          "To stay warm"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "What is a virtual machine?",
+        "options": [
+          "A real robot",
+          "A type of cable",
+          "A video game",
+          "A pretend computer running inside a real server"
         ],
         "correct_index": 3
       },
       {
-        "question": "What is Docker Compose used for?",
+        "question": "Why might a game company rent virtual machines instead of buying computers?",
         "options": [
-          "Defining and running multi-container apps from one YAML file",
-          "Writing Dockerfiles automatically",
-          "Monitoring CPU usage",
-          "Scanning images for viruses"
+          "Renting is always slower",
+          "It can pay only for what it uses on busy days",
+          "Bought computers can't run games",
+          "It's the law"
         ],
-        "correct_index": 0
+        "correct_index": 1
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Why Containers? VMs vs Docker",
-      "content_md": "# Why Containers? VMs vs Docker\n\nContainers solve the classic \"it works on my machine\" problem by packaging an application with everything it needs to run.\n\n## The Problem\n\n```\nDeveloper: \"It works on my machine.\"\nOps:       \"But it crashes in production.\"\nDeveloper: \"My machine has Python 3.11, libssl 3.0, and Ubuntu 22.04.\"\nOps:       \"Production has Python 3.9, libssl 1.1, and Amazon Linux 2.\"\n```\n\n## VMs vs Containers\n\n```\nVirtual Machine:              Container:\n┌─────────────────┐          ┌─────────────────┐\n│   Application   │          │   Application   │\n│   Dependencies  │          │   Dependencies  │\n│   Guest OS      │          └────────┬────────┘\n│   Hypervisor    │                   │\n└────────┬────────┘          ┌────────┴────────┐\n         │                   │  Container      │\n┌────────┴────────┐          │  Runtime        │\n│   Host OS       │          │  (Docker)       │\n│   Hardware      │          │  Host OS        │\n└─────────────────┘          │  Hardware       │\n                             └─────────────────┘\n```\n\n| Feature | VM | Container |\n|---------|----|-----------|\n| Boot time | Minutes | Seconds |\n| Size | Gigabytes | Megabytes |\n| Isolation | Full OS | Process-level |\n| Performance | Near-native | Native |\n| Density | ~10 per host | ~100 per host |\n| Use case | Full OS needed | Microservices |\n\n## Docker Core Concepts\n\n| Concept | Analogy |\n|---------|--------|\n| **Image** | A recipe/blueprint |\n| **Container** | A running instance of an image |\n| **Dockerfile** | The recipe instructions |\n| **Registry** | A cookbook library (Docker Hub, ECR, GCR) |\n\n## Your First Container\n\n```bash\n# Run an NGINX web server in one command\ndocker run -d -p 8080:80 --name my-web nginx:latest\n\n# What just happened:\n# 1. Docker pulled the 'nginx:latest' image from Docker Hub\n# 2. Created a container from that image\n# 3. Started NGINX inside it\n# 4. Mapped port 8080 on your machine → port 80 in the container\n\ncurl http://localhost:8080   # \"Welcome to nginx!\"\n\n# Manage it\ndocker ps                    # List running containers\ndocker logs my-web           # View logs\ndocker stop my-web           # Stop it\ndocker rm my-web             # Remove it\n```",
+      "title": "What Is a Server?",
+      "content_md": "# What Is a Server? 🍽️\n\n<buddy mood=\"happy\">A **server** is a computer whose job is to *serve* things to other computers, a bit like a waiter in a restaurant!</buddy>\n\nIn a restaurant:\n\n1. 🧑 You (the **client**) ask for pizza\n2. 🤵 The waiter (the **server**) takes your order\n3. 🍕 The waiter brings back your pizza\n\nOn the internet:\n\n1. 📱 Your phone (the **client**) asks for a video\n2. 🖥️ A **server** gets the request\n3. 🎬 The server sends the video back\n\nThis is called the **client–server** model, and almost every app works this way.\n\n<!-- step -->\n\n## Client or server? 🤔\n\n<sortbins prompt=\"Is each one acting as the client (asking) or the server (answering)?\" bins=\"Client 🙋|Server 🖥️\" items=\"Your tablet asking for a web page::0|A computer sending out videos to millions of viewers::1|Your phone checking for new messages::0|A computer storing everyone's game scores::1|A laptop opening an online document::0|A computer answering weather requests::1\" hint=\"Is it asking for something, or handing something out?\" explain=\"Clients ask, servers answer. Your devices are clients most of the time.\"></sortbins>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"zDAYZU4A3w0\"></watch>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"In the restaurant story, who is like the server computer?\" options=\"The customer|The waiter|The pizza|The menu\" answer=\"1\" explain=\"The waiter takes requests and brings things back, just like a server.\"></quickcheck>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Writing Dockerfiles & Image Layers",
-      "content_md": "# Writing Dockerfiles & Image Layers\n\nA Dockerfile is a text file with instructions to build a Docker image. Each instruction creates a **layer** that is cached and reused.\n\n## Basic Dockerfile\n\n```dockerfile\n# Start from a base image\nFROM python:3.11-slim\n\n# Set working directory\nWORKDIR /app\n\n# Copy dependency file first (caching optimization)\nCOPY requirements.txt .\n\n# Install dependencies\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy application code\nCOPY . .\n\n# Expose the port\nEXPOSE 8000\n\n# Default command\nCMD [\"python\", \"app.py\"]\n```\n\n## Build & Run\n\n```bash\n# Build the image\ndocker build -t my-app:1.0 .\n\n# Run a container\ndocker run -d -p 8000:8000 my-app:1.0\n```\n\n## Understanding Layers\n\nEach Dockerfile instruction creates a layer. Layers are cached:\n\n```\nLayer 5: CMD [\"python\", \"app.py\"]         ← Metadata only\nLayer 4: COPY . .                          ← Your code\nLayer 3: RUN pip install -r requirements   ← Dependencies (cached!)\nLayer 2: COPY requirements.txt .           ← Single file\nLayer 1: FROM python:3.11-slim            ← Base OS + Python\n```\n\n**Caching rule:** If a layer hasn't changed, Docker reuses it. Put things that change **least frequently** at the top.\n\n## Key Instructions\n\n| Instruction | Purpose | Example |\n|-------------|---------|--------|\n| FROM | Base image | `FROM node:20-alpine` |\n| WORKDIR | Set working directory | `WORKDIR /app` |\n| COPY | Copy files into image | `COPY package.json .` |\n| RUN | Execute a command | `RUN npm install` |\n| ENV | Set environment variable | `ENV NODE_ENV=production` |\n| EXPOSE | Document the port | `EXPOSE 3000` |\n| CMD | Default run command | `CMD [\"node\", \"server.js\"]` |\n| ENTRYPOINT | Fixed executable | `ENTRYPOINT [\"python\"]` |\n\n## Best Practices\n\n```dockerfile\n# BAD: Large image, no caching\nFROM python:3.11\nCOPY . .\nRUN pip install -r requirements.txt\n\n# GOOD: Slim base, dependency caching, non-root user\nFROM python:3.11-slim\nRUN groupadd -r app && useradd -r -g app app\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY --chown=app:app . .\nUSER app\nCMD [\"gunicorn\", \"app:app\", \"--bind\", \"0.0.0.0:8000\"]\n```\n\n## .dockerignore\n\nJust like `.gitignore`, exclude files from the build context:\n\n```\n.git\nnode_modules\n__pycache__\n*.pyc\n.env\nvenv/\n```",
-      "xp_reward": 15,
+      "title": "Computers That Never Sleep",
+      "content_md": "# Computers That Never Sleep 🌙\n\n<buddy mood=\"wow\">You sleep at night, but servers don't! People all over the world use the internet at every hour, so servers run **24 hours a day, 7 days a week**.</buddy>\n\nTo keep servers running nonstop, data centres have:\n\n- 🔋 **Backup batteries and generators** for power cuts\n- ❄️ **Cooling systems** so they don't overheat\n- 👩‍🔧 **Engineers** who swap broken parts, often without switching anything off\n- 🔁 **Spare servers** that take over if one fails\n\n<!-- step -->\n\n## When a server breaks 🔧\n\n<sortit prompt=\"A server breaks in the middle of the night. Put what happens in order.\" items=\"A server stops working|Monitoring software notices the problem|A spare server takes over its work|Users carry on without noticing|An engineer replaces the broken part\" hint=\"First something has to go wrong, then someone has to notice.\" explain=\"Notice, switch to a spare, keep going, then repair. Users often never know anything happened!\"></sortit>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<pickword sentence=\"Servers run 24 hours a day, 7 days a ___.\" options=\"week|month|minute\" answer=\"0\"></pickword>\n\n<quickcheck question=\"Why do data centres keep spare servers?\" options=\"To look impressive|So work can continue if a server breaks|Because servers get lonely|To play games\" answer=\"1\" explain=\"Spares take over instantly, so apps keep working even when hardware fails.\"></quickcheck>",
+      "xp_reward": 20,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Multi-Stage Builds & Docker Compose",
-      "content_md": "# Multi-Stage Builds & Docker Compose\n\n## Multi-Stage Builds\n\nProduction images should be as small as possible. Multi-stage builds let you use one image for building and another for running:\n\n```dockerfile\n# Stage 1: Build\nFROM node:20 AS builder\nWORKDIR /app\nCOPY package*.json .\nRUN npm ci\nCOPY . .\nRUN npm run build\n\n# Stage 2: Production (only the output)\nFROM nginx:alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]\n```\n\n**Result:** Build stage is ~1GB. Final image is ~25MB.\n\n## Python Multi-Stage Example\n\n```dockerfile\n# Stage 1: Build wheels\nFROM python:3.11 AS builder\nWORKDIR /build\nCOPY requirements.txt .\nRUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt\n\n# Stage 2: Slim production image\nFROM python:3.11-slim\nWORKDIR /app\nCOPY --from=builder /wheels /wheels\nRUN pip install --no-cache-dir /wheels/* && rm -rf /wheels\nCOPY . .\nCMD [\"gunicorn\", \"app:app\"]\n```\n\n## Docker Compose\n\nCompose defines and runs **multi-container applications** with a single YAML file.\n\n```yaml\n# docker-compose.yml\nversion: '3.8'\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"8000:8000\"\n    environment:\n      - DATABASE_URL=postgres://user:pass@db:5432/mydb\n    depends_on:\n      - db\n      - redis\n\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_USER: user\n      POSTGRES_PASSWORD: pass\n      POSTGRES_DB: mydb\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\n  redis:\n    image: redis:7-alpine\n    ports:\n      - \"6379:6379\"\n\nvolumes:\n  pgdata:\n```\n\n## Compose Commands\n\n```bash\n# Start everything\ndocker compose up -d\n\n# View logs\ndocker compose logs -f web\n\n# Stop everything\ndocker compose down\n\n# Rebuild after code changes\ndocker compose up -d --build\n\n# Scale a service\ndocker compose up -d --scale web=3\n```\n\n## Common Patterns\n\n| Pattern | Use Case |\n|---------|----------|\n| `depends_on` | Start DB before app |\n| Named volumes | Persist database data |\n| `.env` file | Externalize secrets |\n| Health checks | Ensure services are ready |\n| Networks | Isolate service groups |",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Virtual Computers",
+      "content_md": "# Virtual Computers 🏢\n\n<buddy mood=\"think\">Here's a clever trick: one big, powerful server can pretend to be **lots of smaller computers** at the same time!</buddy>\n\nThese pretend computers are called **virtual machines**. Each one acts like a separate computer with its own files and programs.\n\nIt's like an **apartment building**: one building, but lots of separate homes inside. Each family has its own front door, and they can't walk into each other's homes.\n\n<!-- step -->\n\n## Renting computers 💸\n\nCloud companies **rent out** virtual machines by the hour or even by the second. A game company might rent:\n\n- 🖥️ **10** virtual machines on a quiet Tuesday\n- 🖥️🖥️🖥️ **1,000** on the day a new game comes out\n\nThen it gives them back when it doesn't need them, and only pays for what it used.\n\n<flipcard front=\"🏠 Why rent computers instead of buying them?\" back=\"Buying 1,000 computers for one busy day would waste money the rest of the year. Renting means you pay only for what you use, when you use it.\"></flipcard>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"What is a virtual machine?\" options=\"A robot that cleans|A pretend computer running inside a real server|A video game console|A broken computer\" answer=\"1\" explain=\"One real server can run many virtual machines, each acting like its own computer.\"></quickcheck>\n\n<pickword sentence=\"Virtual machines are like separate homes in one apartment ___.\" options=\"building|banana|bicycle\" answer=\"0\"></pickword>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: Containerize a Python App",
-      "content_md": "# Hands-On: Containerize a Python App\n\nLet's containerize a Flask web application from scratch, push it to a registry, and run it anywhere.\n\n## The Application\n\n```python\n# app.py\nfrom flask import Flask, jsonify\nimport os\n\napp = Flask(__name__)\n\n@app.route('/')\ndef home():\n    return jsonify({\n        'service': 'FlyBeta API',\n        'version': '1.0.0',\n        'environment': os.getenv('ENVIRONMENT', 'development'),\n    })\n\n@app.route('/health')\ndef health():\n    return jsonify({'status': 'healthy'}), 200\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', port=5000)\n```\n\n```\n# requirements.txt\nflask==3.0.0\ngunicorn==21.2.0\n```\n\n## Step 1: Write the Dockerfile\n\n```dockerfile\nFROM python:3.11-slim\n\n# Security: run as non-root\nRUN groupadd -r app && useradd -r -g app app\n\nWORKDIR /app\n\n# Dependencies first (cache layer)\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Application code\nCOPY --chown=app:app . .\n\nUSER app\n\nEXPOSE 5000\n\nHEALTHCHECK --interval=30s --timeout=3s \\\n  CMD curl -f http://localhost:5000/health || exit 1\n\nCMD [\"gunicorn\", \"app:app\", \"--bind\", \"0.0.0.0:5000\", \"--workers\", \"2\"]\n```\n\n## Step 2: Build & Test Locally\n\n```bash\n# Build\ndocker build -t flybeta-api:1.0 .\n\n# Run\ndocker run -d -p 5000:5000 -e ENVIRONMENT=production --name api flybeta-api:1.0\n\n# Test\ncurl http://localhost:5000\n# {\"service\": \"FlyBeta API\", \"version\": \"1.0.0\", \"environment\": \"production\"}\n\ncurl http://localhost:5000/health\n# {\"status\": \"healthy\"}\n\n# Check image size\ndocker images flybeta-api\n# REPOSITORY    TAG    SIZE\n# flybeta-api   1.0    125MB\n```\n\n## Step 3: Push to a Registry\n\n```bash\n# Tag for Docker Hub\ndocker tag flybeta-api:1.0 yourusername/flybeta-api:1.0\n\n# Login and push\ndocker login\ndocker push yourusername/flybeta-api:1.0\n\n# Now anyone can run it:\ndocker run -d -p 5000:5000 yourusername/flybeta-api:1.0\n```\n\n## Step 4: Add Docker Compose\n\n```yaml\n# docker-compose.yml\nversion: '3.8'\nservices:\n  api:\n    build: .\n    ports:\n      - \"5000:5000\"\n    environment:\n      - ENVIRONMENT=development\n    volumes:\n      - .:/app  # hot-reload for development\n    command: flask run --host=0.0.0.0 --reload\n```\n\n## Image Size Optimization\n\n| Technique | Before | After |\n|-----------|--------|-------|\n| Use `-slim` base | 920MB | 125MB |\n| Multi-stage build | 125MB | 85MB |\n| Use `-alpine` base | 85MB | 55MB |\n| `--no-cache-dir` | +20MB | Saved |\n\n## Challenge\n\nCreate a `docker-compose.yml` that runs the Flask API alongside a PostgreSQL database and a Redis cache. Make the API connect to both services.",
-      "xp_reward": 20,
+      "title": "Bonus Mission: Client & Server Café!",
+      "content_md": "# ⭐ Bonus Mission: Client & Server Café!\n\n<buddy mood=\"happy\">Let's act out how the internet works, with a pretend café!</buddy>\n\n<tryit title=\"Mission: Run the café\">One person is the **server** and sits with a box of cards: jokes, drawings or fun facts. Everyone else is a **client**. Clients write a request on paper, like *one joke please*, and hand it over. The server finds the right card and hands it back. Now try it with 5 clients asking at once. What happens?</tryit>\n\n<!-- step -->\n\n## Too busy? 😅\n\n<tryit title=\"Mission: Add a second server\">If the server got overwhelmed, add a **second server** with a copy of the same cards. Split the clients between them. Is it faster now? That's exactly how real websites handle lots of visitors. You'll learn more in Level 6!</tryit>\n\n<quickcheck question=\"In the café game, what did adding a second server do?\" options=\"Made it slower|Shared the requests so everyone was served faster|Deleted the cards|Nothing at all\" answer=\"1\" explain=\"More servers with the same content can share the work. Real websites do this too.\"></quickcheck>\n\n<!-- step -->\n\n## Level 4 almost done! 🏁\n\n<pickword sentence=\"Your phone asking a server for a video is acting as the ___.\" options=\"client|cook|clock\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! 3 out of 5 unlocks Level 5: how a website reaches you. 🌐</buddy>",
+      "xp_reward": 25,
       "coins_reward": 10,
       "is_mandatory": false
     }

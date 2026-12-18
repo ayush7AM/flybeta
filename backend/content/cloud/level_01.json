@@ -7,56 +7,56 @@
   },
   "level": {
     "number": 1,
-    "title": "Cloud Foundations",
-    "description": "Master the fundamental concepts of cloud computing — what it is, why it matters, and how the major providers (AWS, GCP, Azure) organize their services.",
+    "title": "What Is the Cloud?",
+    "description": "Meet Beta and uncover what the cloud really is: faraway computers you reach through the internet, and the superpowers they give you.",
     "quiz_data": [
       {
-        "question": "What is cloud computing?",
+        "question": "What is 'the cloud'?",
         "options": [
-          "Storing files only on a USB drive",
-          "Renting computing resources on demand over the internet and paying for what you use",
-          "A weather forecasting system",
-          "Buying your own data centre"
+          "Water vapour in the sky",
+          "Big computers in faraway buildings that you reach through the internet",
+          "A type of phone",
+          "A video game"
         ],
         "correct_index": 1
       },
       {
-        "question": "Gmail and Google Docs are examples of which service model?",
+        "question": "Which of these uses the cloud?",
         "options": [
-          "IaaS",
-          "PaaS",
-          "SaaS",
-          "On-premises"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "You manage the operating system and runtime, while the provider manages the physical hardware. Which model is this?",
-        "options": [
-          "IaaS",
-          "SaaS",
-          "FaaS",
-          "None — that is on-premises"
-        ],
-        "correct_index": 0
-      },
-      {
-        "question": "What is a hybrid cloud?",
-        "options": [
-          "Two laptops sharing files",
-          "A cloud that only runs at night",
-          "A cloud owned by two companies",
-          "A mix of private/on-premises infrastructure and public cloud working together"
+          "A calculator app",
+          "A torch app",
+          "Taking a photo with no internet",
+          "Streaming a cartoon"
         ],
         "correct_index": 3
       },
       {
-        "question": "What is the name of AWS's virtual machine service?",
+        "question": "Your phone falls in a lake. Why might your photos still be safe?",
         "options": [
-          "S3",
-          "EC2",
-          "Lambda",
-          "BigQuery"
+          "Copies were backed up to the cloud",
+          "Phones are waterproof",
+          "Photos live in the camera lens",
+          "They aren't safe at all"
+        ],
+        "correct_index": 0
+      },
+      {
+        "question": "What is a data centre?",
+        "options": [
+          "A shop that sells phones",
+          "A school computer room",
+          "A giant building full of servers",
+          "A cloud in the sky"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "How is the cloud like a library?",
+        "options": [
+          "It is very quiet",
+          "You borrow what you need instead of owning everything",
+          "It only has books",
+          "You need a library card"
         ],
         "correct_index": 1
       }
@@ -65,40 +65,32 @@
   "lessons": [
     {
       "order": 1,
-      "title": "What is Cloud Computing?",
-      "content_md": "# What is Cloud Computing?\n\nCloud computing is the delivery of computing services — servers, storage, databases, networking, software, analytics, and intelligence — over the internet (\"the cloud\") to offer faster innovation, flexible resources, and economies of scale.\n\n## Key Characteristics\n\n- **On-demand self-service**: Provision resources automatically without human interaction.\n- **Broad network access**: Available over the network via standard mechanisms.\n- **Resource pooling**: Provider resources are pooled to serve multiple consumers.\n- **Rapid elasticity**: Scale up or down quickly based on demand.\n- **Measured service**: Pay only for what you use.\n\n## Why Cloud?\n\nBefore the cloud, companies had to buy and maintain their own physical servers. This meant:\n- Huge upfront capital expenditure\n- Capacity planning guesswork\n- Slow provisioning (weeks to months)\n- Wasted resources during low-usage periods\n\nCloud computing eliminates these problems by letting you rent exactly the resources you need, when you need them.",
+      "title": "The Cloud Is Someone Else's Computer",
+      "content_md": "# The Cloud Is Someone Else's Computer ☁️\n\n<buddy mood=\"happy\">Hi, I'm Beta! Welcome to the Cloud track. Let's solve a mystery: where do your photos, games and videos actually live?</buddy>\n\nWhen people say something is **in the cloud**, it isn't floating in the sky! It's stored on **big, powerful computers** in buildings far away. You reach them through the **internet**.\n\nYou use the cloud when:\n\n- 📸 Your photos back up and appear on another device\n- 🎮 Your game progress is saved online\n- 🎬 You stream a movie instead of downloading it\n- 📝 You and a friend edit the same document at once\n\n<!-- step -->\n\n## Cloud or not? 🔍\n\n<sortbins prompt=\"Does each one need the cloud, or does it work fully on your own device?\" bins=\"Uses the cloud ☁️|Works on your device 📱\" items=\"Streaming a cartoon::0|A calculator app::1|Video-calling your grandma::0|Taking a photo with no internet::1|Playing an online game with friends::0|A torch app::1\" hint=\"Does it need the internet to reach a faraway computer?\" explain=\"If it needs to reach faraway computers over the internet, it uses the cloud.\"></sortbins>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"z8y_eTP9Js0\"></watch>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"Where does cloud data really live?\" options=\"In the sky, inside clouds|On big computers in buildings, reached through the internet|Only inside your phone|Nowhere, it disappears\" answer=\"1\" explain=\"The cloud is just lots of computers in big buildings, connected by the internet.\"></quickcheck>",
       "xp_reward": 10,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Cloud Service Models: IaaS, PaaS, SaaS",
-      "content_md": "# Cloud Service Models\n\nCloud services are typically categorized into three models, each offering a different level of control, flexibility, and management.\n\n## Infrastructure as a Service (IaaS)\n\nProvides virtualized computing resources over the internet.\n\n**You manage:** Applications, data, runtime, middleware, OS.\n**Provider manages:** Virtualization, servers, storage, networking.\n\n**Examples:** AWS EC2, Google Compute Engine, Azure Virtual Machines.\n\n## Platform as a Service (PaaS)\n\nProvides a platform allowing customers to develop, run, and manage applications without dealing with infrastructure.\n\n**You manage:** Applications and data.\n**Provider manages:** Runtime, middleware, OS, virtualization, servers.\n\n**Examples:** Google App Engine, Heroku, AWS Elastic Beanstalk.\n\n## Software as a Service (SaaS)\n\nDelivers software applications over the internet, on a subscription basis.\n\n**You manage:** Just your data and user access.\n**Provider manages:** Everything else.\n\n**Examples:** Gmail, Slack, Salesforce, Dropbox.",
+      "title": "Why Use the Cloud?",
+      "content_md": "# Why Use the Cloud? 🤔\n\n<buddy mood=\"wow\">Why not keep everything on your own phone? Because the cloud has some superpowers!</buddy>\n\n- 🌍 **Anywhere**: open your files on any device, anywhere with internet\n- 🛟 **Safe copies**: if your phone falls in a lake, your cloud photos survive\n- 🤝 **Sharing**: friends can see and edit the same thing\n- 💪 **Super power**: borrow giant computers for big jobs, like a game with millions of players\n\nIt's a bit like a **library**. Instead of buying every book, you borrow what you need, when you need it.\n\n<!-- step -->\n\n## Superpower match 🦸\n\n<sortbins prompt=\"Which cloud superpower does each story show?\" bins=\"Anywhere 🌍|Safe copies 🛟|Sharing 🤝\" items=\"Your tablet broke, but your drawings were saved online::1|You start homework at school and finish it at home::0|Your class builds one slideshow together::2|You lose your phone but still have all your photos::1|You check your game score on a friend's laptop::0|Grandpa sees your holiday photos the same day::2\" explain=\"The cloud lets you reach things anywhere, keeps safe copies, and makes sharing easy.\"></sortbins>\n\n<flipcard front=\"📚 How is the cloud like a library?\" back=\"You don't own all the computers. You borrow the space and power you need, when you need it, and give it back after.\"></flipcard>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"Your tablet stops working. Why are your cloud drawings still safe?\" options=\"Tablets can't break|Copies are stored on faraway computers|The drawings were printed|The cloud is magic\" answer=\"1\" explain=\"Cloud storage keeps copies on other computers, so losing one device doesn't lose your work.\"></quickcheck>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Public vs Private vs Hybrid Cloud",
-      "content_md": "# Cloud Deployment Models\n\n## Public Cloud\n\nOwned and operated by third-party providers. Resources are shared across multiple organizations (multi-tenant).\n\n**Pros:** No upfront costs, infinite scalability, no maintenance.\n**Cons:** Less control, potential compliance concerns.\n\n**Examples:** AWS, Google Cloud, Microsoft Azure.\n\n## Private Cloud\n\nCloud infrastructure dedicated to a single organization. Can be hosted on-premises or by a third party.\n\n**Pros:** Full control, enhanced security, regulatory compliance.\n**Cons:** Higher cost, limited scalability.\n\n## Hybrid Cloud\n\nCombines public and private clouds, allowing data and applications to move between them.\n\n**Pros:** Flexibility, optimized existing infrastructure, compliance balance.\n**Cons:** Complexity, integration challenges.\n\n## Multi-Cloud\n\nUsing services from multiple public cloud providers simultaneously.\n\n**Pros:** Avoid vendor lock-in, best-of-breed services.\n**Cons:** Operational complexity, data transfer costs.",
+      "title": "Data Centres: Where the Cloud Lives",
+      "content_md": "# Data Centres: Where the Cloud Lives 🏢\n\n<buddy mood=\"wow\">Let's peek inside a **data centre**: a giant building packed with thousands of computers called **servers**.</buddy>\n\nA big data centre can be as large as several football fields! Inside you'd find:\n\n- 🗄️ Rows and rows of **server racks**, like tall bookshelves full of computers\n- ❄️ Powerful **cooling**, because all those computers get hot\n- 🔋 **Backup power**, so it keeps running even in a power cut\n- 🛡️ **Security guards** and locked doors to keep data safe\n\nCompanies build data centres all around the world, so your data is never too far away.\n\n<!-- step -->\n\n## A photo's journey 📸\n\n<sortit prompt=\"Put the journey of your holiday photo in order.\" items=\"You take a photo on your phone|It uploads over Wi-Fi|It's stored on a server in a data centre|A backup copy is saved in another data centre|You open it on your laptop at home\" hint=\"It has to be taken before it can travel anywhere!\" explain=\"Take, upload, store, back up, open anywhere. That's the cloud at work!\"></sortit>\n\n<!-- step -->\n\n## Check your knowledge ✅\n\n<pickword sentence=\"A giant building full of servers is called a data ___.\" options=\"centre|cookie|cupboard\" answer=\"0\"></pickword>\n\n<quickcheck question=\"Why do data centres need so much cooling?\" options=\"Servers like the cold|Thousands of running computers make lots of heat|To keep snacks fresh|Clouds are made of ice\" answer=\"1\" explain=\"Computers turn electricity into heat. Thousands of them together get very hot!\"></quickcheck>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Meet the Big Three: AWS, GCP, Azure",
-      "content_md": "# The Major Cloud Providers\n\n## Amazon Web Services (AWS)\n\nThe pioneer and market leader in cloud computing (launched 2006).\n\n- **Market share:** ~31%\n- **Strengths:** Broadest service catalog, largest ecosystem, most mature.\n- **Key services:** EC2, S3, Lambda, RDS, DynamoDB.\n\n## Google Cloud Platform (GCP)\n\nGoogle's cloud offering, leveraging their expertise in data and ML.\n\n- **Market share:** ~12%\n- **Strengths:** Big data & ML/AI, Kubernetes (GKE), competitive pricing.\n- **Key services:** Compute Engine, BigQuery, Cloud Functions, GKE.\n\n## Microsoft Azure\n\nMicrosoft's cloud platform, strong in enterprise and hybrid scenarios.\n\n- **Market share:** ~24%\n- **Strengths:** Enterprise integration, hybrid cloud, .NET ecosystem.\n- **Key services:** Azure VMs, Azure SQL, Azure Functions, AKS.\n\n## How to Choose?\n\nConsider: existing tech stack, specific service needs, pricing, compliance requirements, and team expertise. Many organizations use multi-cloud strategies.",
-      "xp_reward": 10,
-      "coins_reward": 5,
-      "is_mandatory": true
-    },
-    {
-      "order": 5,
-      "title": "Hands-On: Your First Cloud Resource",
-      "content_md": "# Your First Cloud Resource\n\nIn this bonus lesson, we'll conceptually walk through launching your first virtual machine in the cloud.\n\n## The Steps (Any Provider)\n\n1. **Sign up** for a free-tier account.\n2. **Navigate** to the compute service (EC2, Compute Engine, or Azure VMs).\n3. **Choose** an operating system image (e.g., Ubuntu 22.04).\n4. **Select** instance size (start with the smallest free-tier eligible).\n5. **Configure** networking (allow SSH access on port 22).\n6. **Launch** and connect via SSH.\n\n## What Just Happened?\n\nYou just provisioned a virtual machine running on physical hardware in a data center, possibly thousands of miles away. You:\n- Didn't buy any hardware\n- Didn't configure any networking equipment\n- Didn't install an operating system from a disc\n- Got a running server in under 60 seconds\n\nThis is the power of cloud computing.\n\n## Clean Up!\n\nAlways remember to **terminate** or **stop** resources you're not using to avoid unexpected charges.",
+      "title": "Bonus Mission: Cloud Detective!",
+      "content_md": "# ⭐ Bonus Mission: Cloud Detective!\n\n<buddy mood=\"happy\">Time to investigate how your family uses the cloud!</buddy>\n\n<tryit title=\"Mission: The cloud hunt\">With a grown-up, look at the apps on a family phone or tablet. Make two lists: apps that **need the internet** to work (they probably use the cloud) and apps that **work offline**. Which list is longer?</tryit>\n\n<!-- step -->\n\n## Where are the photos? 🗺️\n\n<tryit title=\"Mission: Find the backup\">Ask a grown-up to show you whether their photos are **backed up** to the cloud, and which service keeps them. Ask them: *If this phone got lost, would we still have our photos?*</tryit>\n\n<quickcheck question=\"An app works perfectly with no internet at all. What does that tell you?\" options=\"It definitely uses the cloud|It doesn't need the cloud for what it does|It is broken|It is a game\" answer=\"1\" explain=\"If it works fully offline, it does its job on your device without reaching faraway computers.\"></quickcheck>\n\n<!-- step -->\n\n## Level 1 almost done! 🏁\n\n<pickword sentence=\"The cloud is reached through the ___.\" options=\"internet|chimney|garden\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! Get 3 out of 5 to unlock Level 2: how the internet delivers things. 📦</buddy>",
       "xp_reward": 20,
       "coins_reward": 10,
       "is_mandatory": false

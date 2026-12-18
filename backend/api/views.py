@@ -27,25 +27,26 @@ from api.serializers import (
     CapstoneSubmissionSerializer, UserProfileSerializer
 )
 from api.ai_services import generate_project_blueprint, generate_code_review, generate_video_quiz, ask_oracle
-from learn.services.github_service import fetch_github_repo_content, parse_repo_url, RepoFetchError
-from learn.services.ai_evaluator import evaluate_code
+from learn.services.github_service import parse_repo_url, RepoFetchError
+from api import grading
+from learn.capstone_projects import ProjectValidationError, clean_project_submission
 from rest_framework import mixins, viewsets
 from rest_framework.throttling import ScopedRateThrottle
 
 logger = logging.getLogger(__name__)
 
 
-def get_dev_user():
-    """Get the dev user for mock auth. In production, use request.user instead."""
-    User = get_user_model()
-    return User.objects.get(username='dev')
-
-
 QUIZ_PASS_PERCENT = 60
 QUIZ_XP_REWARD = 50
-CAPSTONE_XP_REWARD = 500
-CAPSTONE_COINS_REWARD = 100
 MAX_ACTIVITY_DAYS = 366
+
+# Limits on what users may send to Gemini (each request costs money)
+MAX_PROMPT_CHARS = 2000
+MAX_CODE_CHARS = 10000
+MAX_ORACLE_HISTORY = 10
+
+MAX_NAME_CHARS = 150
+ALLOWED_AVATAR_FORMATS = {'JPEG', 'PNG', 'WEBP', 'GIF'}
 
 
 def get_highest_unlocked_level(user, domain):
@@ -72,6 +73,42 @@ def unlock_next_level(user, level):
     domain_progress.current_level = domain_progress.highest_unlocked_level
     domain_progress.save(update_fields=['highest_unlocked_level', 'current_level'])
     return True
+
+
+def validate_avatar(upload):
+    """
+    Return an error message if the upload isn't a small, real image, else None.
+    The file's bytes are checked with Pillow, so renaming page.html to page.png
+    doesn't get through, and the stored name gets an extension that matches.
+    """
+    from django.conf import settings
+    from PIL import Image, UnidentifiedImageError
+
+    if upload.size > settings.MAX_AVATAR_BYTES:
+        return f'Avatar must be smaller than {settings.MAX_AVATAR_BYTES // (1024 * 1024)} MB.'
+    try:
+        with Image.open(upload) as img:
+            fmt = img.format
+            img.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError):
+        return 'Avatar must be a JPEG, PNG, WebP or GIF image.'
+    if fmt not in ALLOWED_AVATAR_FORMATS:
+        return 'Avatar must be a JPEG, PNG, WebP or GIF image.'
+    upload.seek(0)
+    upload.name = f'{uuid.uuid4().hex}.{"jpg" if fmt == "JPEG" else fmt.lower()}'
+    return None
+
+
+class HealthView(APIView):
+    """GET /api/v1/health/ — for the host's health check: the app is up and the database answers."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+        return Response({'status': 'ok'})
 
 
 class UserMeView(APIView):
@@ -115,7 +152,13 @@ class UserProfileView(APIView):
         # ── Name (on CustomUser) ─────────────────────────────────────
         name = request.data.get('name')
         if name is not None:
-            user.name = name.strip()
+            name = name.strip()
+            if len(name) > MAX_NAME_CHARS:
+                return Response(
+                    {'error': f'Name must be {MAX_NAME_CHARS} characters or fewer.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            user.name = name
             updated_user_fields.append('name')
 
         # ── Bio (on StudentProfile) ──────────────────────────────────
@@ -132,6 +175,9 @@ class UserProfileView(APIView):
         # ── Avatar (file upload) ─────────────────────────────────────
         avatar = request.FILES.get('avatar')
         if avatar is not None:
+            error = validate_avatar(avatar)
+            if error:
+                return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
             profile.avatar = avatar
             updated_fields.append('avatar')
 
@@ -346,15 +392,21 @@ class BlueprintView(APIView):
 
     Accepts a project prompt and returns a step-by-step blueprint.
     """
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]  # Gemini costs money: members only
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
 
     def post(self, request):
-        prompt = request.data.get('prompt', '').strip()
+        prompt = str(request.data.get('prompt', '')).strip()
 
         if not prompt:
             return Response(
                 {'error': 'A "prompt" field is required.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(prompt) > MAX_PROMPT_CHARS:
+            return Response(
+                {'error': f'Please keep your idea under {MAX_PROMPT_CHARS} characters.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -378,15 +430,21 @@ class CodeReviewView(APIView):
 
     Accepts a code snippet and returns structured review findings.
     """
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]  # Gemini costs money: members only
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
 
     def post(self, request):
-        code = request.data.get('code', '').strip()
+        code = str(request.data.get('code', '')).strip()
 
         if not code:
             return Response(
                 {'error': 'A "code" field is required.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(code) > MAX_CODE_CHARS:
+            return Response(
+                {'error': f'Please paste less than {MAX_CODE_CHARS} characters of code.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -409,9 +467,11 @@ class SynapseExtractView(APIView):
     """
     POST /api/v1/ai/synapse/
     Accepts video_url, extracts video_id, calls Gemini for quiz generation.
+    Only videos used in a published lesson (<watch id="…">) are accepted.
     """
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]  # Gemini costs money: members only
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
 
     def post(self, request):
         video_url = request.data.get('video_url', '').strip()
@@ -442,7 +502,17 @@ class SynapseExtractView(APIView):
                 {'error': 'Invalid YouTube URL or ID.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-            
+
+        # Only hand-picked videos: one that a published lesson shows with <watch id="…">
+        approved = Lesson.objects.filter(
+            level__domain__is_published=True, content_md__contains=f'<watch id="{video_id}"',
+        ).exists()
+        if not approved:
+            return Response(
+                {'error': 'Synapse only makes quizzes for videos in the FlyBeta library.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         try:
             quiz = generate_video_quiz(video_id)
             return Response(quiz, status=status.HTTP_200_OK)
@@ -458,16 +528,25 @@ class OracleChatView(APIView):
     POST /api/v1/ai/oracle/
     Accepts message and history, calls ask_oracle, returns reply.
     """
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]  # Gemini costs money: members only
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ai'
 
     def post(self, request):
-        message = request.data.get('message', '').strip()
+        message = str(request.data.get('message', '')).strip()
         history = request.data.get('history', [])
+        if not isinstance(history, list):
+            history = []
+        history = history[-MAX_ORACLE_HISTORY:]  # only recent turns go to Gemini
 
         if not message:
             return Response(
                 {'error': 'A "message" field is required.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(message) > MAX_PROMPT_CHARS:
+            return Response(
+                {'error': f'Please keep your question under {MAX_PROMPT_CHARS} characters.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -489,7 +568,9 @@ class CapstoneSubmissionViewSet(
     viewsets.GenericViewSet,
 ):
     """
-    POST /api/v1/capstone/  — submit a GitHub repo for AI grading (final level only)
+    POST /api/v1/capstone/  — submit a capstone for AI review (final level only):
+                              either a guided project ({domain, project_choice, project_title, answers})
+                              or a GitHub repo ({domain, github_url})
     GET  /api/v1/capstone/  — the current user's own submissions
     GET  /api/v1/capstone/{id}/
 
@@ -507,6 +588,9 @@ class CapstoneSubmissionViewSet(
         return [ScopedRateThrottle()] if self.action == 'create' else []
 
     def create(self, request, *args, **kwargs):
+        if 'answers' in request.data:
+            return self._create_project(request)
+
         user = request.user
         domain_id = request.data.get('domain')
         github_url = (request.data.get('github_url') or '').strip()
@@ -531,82 +615,66 @@ class CapstoneSubmissionViewSet(
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # 1. Save as pending
         submission = CapstoneSubmission.objects.create(
             user=user,
             domain=domain,
             github_url=f'https://github.com/{owner}/{repo}',
             status='pending'
         )
+        return self._grade(submission)
 
+    def _create_project(self, request):
+        """Kids' guided project: validate the answers, ask Beta for 2 stars and a wish."""
+        user = request.user
         try:
-            # 2. Fetch code from GitHub
-            code_content = fetch_github_repo_content(submission.github_url)
+            domain = Domain.objects.get(pk=request.data.get('domain'), is_published=True)
+        except (Domain.DoesNotExist, ValueError, TypeError):
+            return Response({'error': 'Domain not found'}, status=status.HTTP_404_NOT_FOUND)
 
-            # 3. Grade using AI
-            eval_result = evaluate_code(domain.title, code_content)
-        except RepoFetchError as e:
-            # Something the student can fix — tell them exactly what
-            submission.status = 'failed'
-            submission.ai_feedback = str(e)
-            submission.save()
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-        except Exception:
-            # GitHub or Gemini trouble is not a failing grade
-            logger.exception('Capstone evaluation failed for submission %s', submission.pk)
-            submission.status = 'failed'
-            submission.ai_feedback = 'Evaluation could not be completed due to a service error.'
-            submission.save()
+        final_level = domain.levels.aggregate(Max('number'))['number__max']
+        if final_level is None or get_highest_unlocked_level(user, domain) < final_level:
             return Response(
-                {'error': 'The AI evaluator is unavailable right now. Please try again in a few minutes.'},
-                status=status.HTTP_502_BAD_GATEWAY,
+                {'error': f'Reach Level {final_level} of {domain.title} to send your project.'},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
-        # 4. Update the submission
-        submission.score = eval_result['score']
-        submission.passed = eval_result['passed']
-        submission.ai_feedback = eval_result['feedback']
-        submission.status = 'graded'
-        submission.save()
+        try:
+            choice, title, answers = clean_project_submission(domain.name, request.data)
+        except ProjectValidationError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        # 5. First pass completes the track: reward + certificate
-        reward = None
-        if submission.passed:
-            reward = self._complete_track(user, domain)
+        submission = CapstoneSubmission.objects.create(
+            user=user, domain=domain, kind='project', status='pending',
+            project_choice=choice, project_title=title, answers=answers,
+        )
+        return self._grade(submission)
 
-        # 6. Return updated submission (+ fresh profile so the navbar updates)
+    def retrieve(self, request, *args, **kwargs):
+        submission = grading.expire_if_stale(self.get_object())
+        return Response(self._payload(submission))
+
+    def _grade(self, submission):
+        """
+        Grade now (inline mode, used by the tests) or hand off to the background
+        worker and answer 202 at once; the client polls GET /capstone/<id>/.
+        """
+        if not grading.is_inline():
+            grading.enqueue(submission.pk)
+            return Response(self._payload(submission), status=status.HTTP_202_ACCEPTED)
+
+        http_status = grading.grade_submission(submission.pk)
+        submission.refresh_from_db()
+        if http_status != 201:
+            return Response({'error': submission.ai_feedback}, status=http_status)
+        return Response(self._payload(submission), status=status.HTTP_201_CREATED)
+
+    def _payload(self, submission):
         data = dict(self.get_serializer(submission).data)
-        data['reward'] = reward
-        data['user'] = UserProfileSerializer(user.profile).data
-        return Response(data, status=status.HTTP_201_CREATED)
-
-    @staticmethod
-    def _complete_track(user, domain):
-        """Mark the track complete on its first passing capstone. Returns the reward given."""
-        with transaction.atomic():
-            progress, _ = DomainProgress.objects.select_for_update().get_or_create(user=user, domain=domain)
-            first_completion = progress.completed_at is None
-            if first_completion:
-                progress.completed_at = timezone.now()
-                progress.certificate_id = uuid.uuid4()
-                progress.save(update_fields=['completed_at', 'certificate_id'])
-
-            profile = user.profile
-            xp = CAPSTONE_XP_REWARD if first_completion else 0
-            coins = CAPSTONE_COINS_REWARD if first_completion else 0
-            profile.xp += xp
-            profile.total_xp += xp
-            profile.coins += coins
-            profile.current_rank = profile.compute_rank()
-            record_activity(profile, capstones=1, xp=xp)
-            profile.save()
-
-        return {
-            'xp': xp,
-            'coins': coins,
-            'first_completion': first_completion,
-            'certificate_id': str(progress.certificate_id),
-        }
+        # Fresh profile so the navbar's XP and coins update once grading is done
+        if submission.status != 'pending':
+            submission.user.profile.refresh_from_db()
+            data['user'] = UserProfileSerializer(submission.user.profile).data
+        return data
 
 
 class StreakRestoreView(APIView):
