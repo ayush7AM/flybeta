@@ -8,7 +8,8 @@ Usage:
     python manage.py create_dev_user
 """
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
 
 from accounts.models import StudentProfile
@@ -24,6 +25,8 @@ class Command(BaseCommand):
     DEV_EMAIL = 'dev@flybeta.local'
 
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError('create_dev_user is for local development only (DEBUG is off).')
         user, created = User.objects.get_or_create(
             username=self.DEV_USERNAME,
             defaults={

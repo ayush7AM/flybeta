@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { generateBlueprint } from '../services/api';
+import { generateBlueprint, aiErrorMessage } from '../services/api';
 import LabsSubNav from '../components/layout/LabsSubNav';
 
 // Alternating card rotations for the "scattered index card" feel
@@ -21,7 +21,7 @@ export default function ProjectArchitectPage() {
       const data = await generateBlueprint(prompt.trim());
       setSteps(data.steps);
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong. Please try again.');
+      setError(aiErrorMessage(err));
     } finally {
       setLoading(false);
     }

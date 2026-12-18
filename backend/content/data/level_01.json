@@ -7,98 +7,90 @@
   },
   "level": {
     "number": 1,
-    "title": "Data Alchemy",
-    "description": "Transform raw, messy data into gold — learn the foundational tools and techniques every data scientist uses to wrangle, explore, and visualize datasets.",
+    "title": "What Is Data?",
+    "description": "Meet Beta and become a data detective: spot data all around you, tell numbers from labels, and collect data by counting, measuring and asking.",
     "quiz_data": [
       {
-        "question": "What is a pandas DataFrame?",
+        "question": "What is data?",
         "options": [
-          "A chart type",
-          "A two-dimensional labeled table of rows and columns",
-          "A machine learning model",
-          "A SQL database"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What does `df.isnull().sum()` show?",
-        "options": [
-          "The total of every column",
-          "The number of rows",
-          "How many missing values each column has",
-          "Duplicate rows"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What is a common way to handle missing numeric values?",
-        "options": [
-          "Fill them with the median or mean, or drop those rows — depending on the context",
-          "Always replace them with zero",
-          "Ignore them; models handle them automatically",
-          "Delete the whole column every time"
+          "Information we collect, often to answer a question",
+          "A type of computer",
+          "A video game",
+          "A kind of dinosaur"
         ],
         "correct_index": 0
       },
       {
-        "question": "What is the purpose of Exploratory Data Analysis (EDA)?",
+        "question": "Which of these is number data?",
         "options": [
-          "To deploy a model",
-          "To write the final report",
-          "To encrypt the data",
-          "To understand distributions, patterns and anomalies before modelling"
+          "Favourite colour",
+          "Pet type",
+          "Height in centimetres",
+          "Weather type"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Which is the best way to find out everyone's favourite sport?",
+        "options": [
+          "Measure them",
+          "Ask them",
+          "Weigh them",
+          "Guess"
+        ],
+        "correct_index": 1
+      },
+      {
+        "question": "In a tally chart, what does a 'gate' of lines stand for?",
+        "options": [
+          "2",
+          "10",
+          "1",
+          "5"
         ],
         "correct_index": 3
       },
       {
-        "question": "What does `df.describe()` return for numeric columns?",
+        "question": "What is a data scientist like?",
         "options": [
-          "Their data types only",
-          "Summary statistics: count, mean, std, min, quartiles and max",
-          "A correlation heatmap",
-          "The first five rows"
+          "A detective who uses data as clues",
+          "A painter",
+          "A chef",
+          "A pilot"
         ],
-        "correct_index": 1
+        "correct_index": 0
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "What Does a Data Scientist Actually Do?",
-      "content_md": "# What Does a Data Scientist Actually Do?\n\nData Science sits at the intersection of **statistics**, **programming**, and **domain expertise**. A data scientist turns raw data into actionable insights and decisions.\n\n## The Data Science Lifecycle\n\nEvery project follows a predictable arc:\n\n```\n1. QUESTION    → Define what you want to learn\n2. COLLECT     → Gather raw data from various sources\n3. CLEAN       → Fix missing values, outliers, and formatting\n4. EXPLORE     → Visualize and summarize patterns (EDA)\n5. MODEL       → Apply statistics or ML to answer the question\n6. COMMUNICATE → Present findings to stakeholders\n```\n\n## The Dirty Secret\n\nData scientists spend roughly **80% of their time on steps 2-3** (collecting and cleaning). The glamorous modeling part? About 20%.\n\n## Key Tools of the Trade\n\n| Tool | Purpose |\n|------|---------|\n| **Python** | General-purpose programming and ML |\n| **pandas** | Data manipulation and analysis |\n| **NumPy** | Numerical computing |\n| **matplotlib / seaborn** | Visualization |\n| **scikit-learn** | Machine learning |\n| **SQL** | Querying databases |\n| **Jupyter Notebooks** | Interactive exploration |\n\n## Data Science vs Related Fields\n\n- **Data Analyst:** Focused on reporting and dashboards. Uses SQL and Excel heavily.\n- **Data Engineer:** Builds the pipelines that move and store data.\n- **ML Engineer:** Deploys and scales machine learning models in production.\n- **Data Scientist:** Does all of the above, with a focus on experimentation and modeling.",
+      "title": "Data Is Everywhere",
+      "content_md": "# Data Is Everywhere 🔎\n\n<buddy mood=\"happy\">Hi, I'm Beta! Welcome to the Data Detectives track. Detectives collect clues, and in this track, our clues are called **data**!</buddy>\n\n**Data** is information we collect, usually so we can answer a question.\n\nYou're surrounded by data:\n\n- ⚽ The score of a football match\n- 🌡️ Today's temperature\n- 📏 How tall everyone in your class is\n- 🎵 How many times a song has been played\n- 🍕 Which pizza topping your friends like best\n\nA person who explores data to find answers is called a **data scientist**: a real-life data detective!\n\n<!-- step -->\n\n## Spot the data 🕵️\n\n<sortbins prompt=\"Is each one a piece of data, or not really data?\" bins=\"Data 📊|Not data 🙅\" items=\"The number of goals in a match::0|A sneeze::1|How many minutes you read each day::0|A random noise::1|The colour of each car in a car park::0|A daydream you can't remember::1\" hint=\"Could you write it down, count it or measure it?\" explain=\"Data is information you can record: counts, measurements, answers and more.\"></sortbins>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"V_MHbCQIAnA\"></watch>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"What does a data scientist do?\" options=\"Fixes broken computers|Explores data to find answers to questions|Paints charts on walls|Only does maths homework\" answer=\"1\" explain=\"Data scientists collect, explore and explain data, like detectives with clues.\"></quickcheck>",
       "xp_reward": 10,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Pandas: Your Data Swiss Army Knife",
-      "content_md": "# Pandas: Your Data Swiss Army Knife\n\nPandas is the backbone of data science in Python. It provides the **DataFrame** — a powerful table-like structure that makes data manipulation intuitive.\n\n## Creating a DataFrame\n\n```python\nimport pandas as pd\n\n# From a dictionary\ndf = pd.DataFrame({\n    'name': ['Alice', 'Bob', 'Charlie', 'Diana'],\n    'age': [28, 35, 42, 31],\n    'salary': [72000, 89000, 95000, 68000],\n    'department': ['Engineering', 'Marketing', 'Engineering', 'Design']\n})\n\nprint(df)\n```\n\n## Essential Operations\n\n### Inspection\n```python\ndf.shape        # (4, 4) → 4 rows, 4 columns\ndf.dtypes       # data types of each column\ndf.describe()   # statistics: mean, std, min, max\ndf.head(2)      # first 2 rows\ndf.info()       # memory usage and null counts\n```\n\n### Selection & Filtering\n```python\n# Select a column\ndf['name']                        # returns a Series\n\n# Filter rows\nengineers = df[df['department'] == 'Engineering']\nhigh_earners = df[df['salary'] > 80000]\n\n# Multiple conditions\nsenior_eng = df[(df['department'] == 'Engineering') & (df['age'] > 30)]\n```\n\n### Adding & Transforming Columns\n```python\n# New column from computation\ndf['annual_bonus'] = df['salary'] * 0.10\n\n# Apply a custom function\ndf['age_group'] = df['age'].apply(\n    lambda x: 'Senior' if x > 35 else 'Junior'\n)\n```\n\n### Aggregation\n```python\n# Group by department, compute mean salary\ndf.groupby('department')['salary'].mean()\n\n# Multiple aggregations\ndf.groupby('department').agg(\n    avg_salary=('salary', 'mean'),\n    headcount=('name', 'count')\n)\n```\n\n## Pro Tip\n\nChain operations for clean, readable pipelines:\n```python\nresult = (\n    df[df['salary'] > 70000]\n    .groupby('department')['salary']\n    .mean()\n    .sort_values(ascending=False)\n)\n```",
+      "title": "Numbers and Labels",
+      "content_md": "# Numbers and Labels 🔢🏷️\n\n<buddy mood=\"think\">Not all data looks the same. Some data is **numbers**, and some is **labels**!</buddy>\n\n- 🔢 **Number data** is something you can count or measure: *height 142 cm*, *3 pets*, *25 °C*\n- 🏷️ **Label data** puts things into groups or categories: *favourite colour: blue*, *pet type: cat*, *weather: sunny*\n\nKnowing which kind you have helps you choose what to do with it. You can find the average of heights, but not the average of favourite colours!\n\n<!-- step -->\n\n## Number or label? 🗂️\n\n<sortbins prompt=\"Is each piece of data a number or a label?\" bins=\"Number 🔢|Label 🏷️\" items=\"Your height in centimetres::0|Your favourite fruit::1|How many siblings you have::0|The month you were born::1|Minutes to walk to school::0|Your pet's type::1\" hint=\"Can you do maths with it, like adding or finding an average?\" explain=\"Numbers can be counted or measured. Labels sort things into groups.\"></sortbins>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"Which of these could you find an average of?\" options=\"Favourite colours|Pet names|Heights of students|Types of weather\" answer=\"2\" explain=\"Heights are numbers, so you can average them. Colours and names are labels.\"></quickcheck>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Dealing with Dirty Data",
-      "content_md": "# Dealing with Dirty Data\n\nReal-world data is never clean. It's riddled with missing values, duplicates, inconsistent formats, and outliers. Cleaning it is the most important (and tedious) part of data science.\n\n## Common Data Quality Issues\n\n| Issue | Example |\n|-------|---------|\n| Missing values | `NaN`, empty strings, `None` |\n| Duplicates | Same row appearing twice |\n| Inconsistent formats | `'USA'`, `'US'`, `'United States'` |\n| Wrong data types | Age stored as `'32'` (string) instead of `32` (int) |\n| Outliers | A salary of `$9,999,999` in a dataset of teachers |\n\n## Handling Missing Values\n\n```python\nimport pandas as pd\nimport numpy as np\n\n# Detect missing values\ndf.isnull().sum()  # count NaNs per column\n\n# Strategy 1: Drop rows with any missing values\ndf_clean = df.dropna()\n\n# Strategy 2: Drop columns that are mostly empty\ndf_clean = df.dropna(axis=1, thresh=len(df) * 0.5)\n\n# Strategy 3: Fill with a sensible default\ndf['salary'].fillna(df['salary'].median(), inplace=True)\ndf['department'].fillna('Unknown', inplace=True)\n```\n\n## Removing Duplicates\n\n```python\n# Find duplicates\ndf.duplicated().sum()\n\n# Remove them\ndf = df.drop_duplicates()\n\n# Remove based on specific columns\ndf = df.drop_duplicates(subset=['email'], keep='last')\n```\n\n## Fixing Data Types\n\n```python\n# Convert types\ndf['age'] = df['age'].astype(int)\ndf['date'] = pd.to_datetime(df['date'])\ndf['revenue'] = df['revenue'].str.replace('$', '').astype(float)\n```\n\n## Detecting Outliers (IQR Method)\n\n```python\nQ1 = df['salary'].quantile(0.25)\nQ3 = df['salary'].quantile(0.75)\nIQR = Q3 - Q1\n\nlower_bound = Q1 - 1.5 * IQR\nupper_bound = Q3 + 1.5 * IQR\n\noutliers = df[(df['salary'] < lower_bound) | (df['salary'] > upper_bound)]\nprint(f'Found {len(outliers)} outliers')\n```\n\n## The Golden Rule\n\n**Document every cleaning step.** Future-you (and your teammates) will thank you when someone asks \"why did we drop 200 rows?\"",
+      "title": "Collecting Data",
+      "content_md": "# Collecting Data 📋\n\n<buddy mood=\"wow\">Before a detective can solve a case, they need clues! There are three main ways to collect data.</buddy>\n\n- 🔢 **Count it**: how many red cars drive past in 10 minutes?\n- 📏 **Measure it**: how long is each pencil in the class?\n- 🙋 **Ask it**: what's everyone's favourite ice-cream flavour?\n\nA quick way to count is a **tally chart**. You draw a line for each one you see, and every fifth line goes across the other four, like a little gate. That makes groups of 5 easy to count.\n\n<!-- step -->\n\n## Which method? 🧰\n\n<sortbins prompt=\"Which way of collecting data fits each question?\" bins=\"Count it 🔢|Measure it 📏|Ask it 🙋\" items=\"How many birds visit the garden in an hour?::0|How tall are the sunflowers?::1|What is everyone's favourite sport?::2|How many buses pass the school gate?::0|How heavy are our school bags?::1|Which book did each friend like best?::2\" explain=\"Count things that happen, measure sizes and amounts, and ask people about their opinions.\"></sortbins>\n\n<!-- step -->\n\n## Tally time ✏️\n\n<pickword sentence=\"In a tally chart, each group of lines stands for ___ things.\" options=\"5|10|2\" answer=\"0\" explain=\"Four lines plus one across the middle makes a group of 5.\"></pickword>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "EDA: Exploratory Data Analysis",
-      "content_md": "# EDA: Exploratory Data Analysis\n\nExploratory Data Analysis (EDA) is the detective work of data science. Before building any model, you need to **understand your data** — its shape, its patterns, its quirks.\n\n## The EDA Checklist\n\n1. How big is the dataset? (`df.shape`)\n2. What are the data types? (`df.dtypes`)\n3. Are there missing values? (`df.isnull().sum()`)\n4. What do the distributions look like?\n5. Are there correlations between features?\n6. Are there obvious outliers?\n\n## Visualization with Matplotlib & Seaborn\n\n```python\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# Set a clean style\nsns.set_theme(style='whitegrid')\n```\n\n### Distribution of a Single Variable\n```python\n# Histogram\nfig, ax = plt.subplots(figsize=(8, 4))\nsns.histplot(df['salary'], bins=30, kde=True, ax=ax)\nax.set_title('Salary Distribution')\nplt.show()\n```\n\n### Relationships Between Variables\n```python\n# Scatter plot with color coding\nsns.scatterplot(\n    data=df, x='experience_years', y='salary',\n    hue='department', style='education_level'\n)\nplt.title('Salary vs Experience')\nplt.show()\n```\n\n### Correlation Heatmap\n```python\n# Show correlations between all numeric columns\ncorr_matrix = df.select_dtypes(include='number').corr()\n\nplt.figure(figsize=(10, 8))\nsns.heatmap(corr_matrix, annot=True, cmap='coolwarm', center=0)\nplt.title('Feature Correlations')\nplt.show()\n```\n\n### Categorical Breakdowns\n```python\n# Box plot: salary by department\nsns.boxplot(data=df, x='department', y='salary')\nplt.xticks(rotation=45)\nplt.title('Salary by Department')\nplt.show()\n```\n\n## Key Questions EDA Answers\n\n- **Which features matter most?** High correlation with the target.\n- **Should I transform anything?** Skewed distributions might need log transforms.\n- **Are there data leaks?** Features that perfectly predict the target are suspicious.\n- **What story does the data tell?** Patterns that inform business decisions.",
-      "xp_reward": 10,
-      "coins_reward": 5,
-      "is_mandatory": true
-    },
-    {
-      "order": 5,
-      "title": "End-to-End Mini Project: Titanic Survival Analysis",
-      "content_md": "# End-to-End Mini Project: Titanic Survival Analysis\n\nLet's put everything together with the iconic Titanic dataset. We'll go from raw data to insights in one pipeline.\n\n## Load & Inspect\n\n```python\nimport pandas as pd\nimport seaborn as sns\nimport matplotlib.pyplot as plt\n\n# Seaborn ships with the dataset built in\ndf = sns.load_dataset('titanic')\nprint(f'Shape: {df.shape}')\nprint(f'Survival rate: {df[\"survived\"].mean():.1%}')\ndf.head()\n```\n\n## Clean\n\n```python\n# Check missing values\nprint(df.isnull().sum())\n\n# Fill missing age with median\ndf['age'].fillna(df['age'].median(), inplace=True)\n\n# Drop columns we won't use\ndf = df.drop(columns=['deck', 'embark_town', 'alive', 'who', 'adult_male'])\n\n# Drop remaining rows with missing data\ndf = df.dropna()\nprint(f'Clean shape: {df.shape}')\n```\n\n## Explore\n\n```python\n# Survival by class\nsurvival_by_class = df.groupby('class')['survived'].mean()\nprint(survival_by_class)\n\n# Visualization\nfig, axes = plt.subplots(1, 3, figsize=(15, 4))\n\n# 1. Survival by gender\nsns.barplot(data=df, x='sex', y='survived', ax=axes[0])\naxes[0].set_title('Survival by Gender')\n\n# 2. Age distribution by survival\nsns.histplot(data=df, x='age', hue='survived', bins=30, ax=axes[1])\naxes[1].set_title('Age Distribution')\n\n# 3. Survival by class\nsns.barplot(data=df, x='class', y='survived', ax=axes[2])\naxes[2].set_title('Survival by Class')\n\nplt.tight_layout()\nplt.show()\n```\n\n## Key Findings\n\nFrom this EDA you'll discover:\n- **Women survived at ~75%** vs men at ~19%.\n- **First class passengers** had the highest survival rate (~63%).\n- **Children (age < 15)** had elevated survival — \"women and children first\" was real.\n- **Fare paid** strongly correlates with survival (proxy for class & cabin location).\n\n## The Takeaway\n\nWith just pandas, seaborn, and curiosity, we extracted powerful historical insights from 891 rows of raw data. **This is the core of data science** — not fancy models, but the ability to ask the right questions and let the data answer.\n\n## Challenge\n\nTry computing the survival rate grouped by **both** gender and class. Which specific group had the highest and lowest survival rates?",
+      "title": "Bonus Mission: Car Colour Detective!",
+      "content_md": "# ⭐ Bonus Mission: Car Colour Detective!\n\n<buddy mood=\"happy\">Time for your first real data investigation!</buddy>\n\n<tryit title=\"Mission: The car colour count\">With a grown-up, find a safe spot to watch cars go by, like a window. For 10 minutes, keep a **tally chart** of car colours: white, black, silver, red, blue and other. Which colour wins?</tryit>\n\n<!-- step -->\n\n## Be a data detective 🕵️\n\n<tryit title=\"Mission: Make a prediction\">Before you count, write down which colour you think will win. After counting, check: were you right? Detectives make guesses, then test them with data!</tryit>\n\n<quickcheck question=\"In the car mission, how did you collect your data?\" options=\"By measuring|By counting|By asking drivers|By guessing\" answer=\"1\" explain=\"You counted cars of each colour with a tally chart.\"></quickcheck>\n\n<!-- step -->\n\n## Level 1 almost done! 🏁\n\n<pickword sentence=\"Information we collect to answer a question is called ___.\" options=\"data|dust|dough\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! Get 3 out of 5 to unlock Level 2: tables, rows and columns. 📋</buddy>",
       "xp_reward": 20,
       "coins_reward": 10,
       "is_mandatory": false

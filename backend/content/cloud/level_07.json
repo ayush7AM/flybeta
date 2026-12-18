@@ -7,92 +7,92 @@
   },
   "level": {
     "number": 7,
-    "title": "Infrastructure as Code",
-    "description": "Define, version, and automate your entire cloud infrastructure with Terraform — treating infrastructure the same way you treat application code.",
+    "title": "Locks, Keys & Passwords",
+    "description": "Build strong passphrases, add a second key with two-step login, spot phishing tricks and send secret messages with encryption.",
     "quiz_data": [
       {
-        "question": "What is Infrastructure as Code (IaC)?",
+        "question": "Which is the strongest password?",
         "options": [
-          "Writing apps in assembly",
-          "Defining infrastructure in versioned code files instead of clicking through a console",
-          "Documenting servers in a wiki",
-          "Hard-coding passwords"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What does `terraform plan` do?",
-        "options": [
-          "Deletes all resources",
-          "Downloads providers only",
-          "Shows the changes Terraform would make without applying them",
-          "Formats your code"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What is the Terraform state file for?",
-        "options": [
-          "Recording the real resources Terraform manages so it can map config to reality",
-          "Storing your cloud password",
-          "Holding application logs",
-          "Listing team members"
-        ],
-        "correct_index": 0
-      },
-      {
-        "question": "What is a Terraform provider?",
-        "options": [
-          "A cloud billing account",
-          "A person who reviews code",
-          "A server that runs Terraform",
-          "A plugin that lets Terraform talk to a platform's API, such as AWS or GCP"
+          "password123",
+          "Your pet's name",
+          "12345678",
+          "cactus-moon-pickle-drum"
         ],
         "correct_index": 3
       },
       {
-        "question": "Why use Terraform modules?",
+        "question": "What does two-step login add?",
         "options": [
-          "To package configuration into reusable building blocks",
-          "To make plans run faster",
-          "To avoid writing variables",
-          "To encrypt state files"
+          "A second key, like a code on a phone",
+          "A second username",
+          "A bigger screen",
+          "Free coins"
         ],
         "correct_index": 0
+      },
+      {
+        "question": "A message says: 'Urgent! Type your password now or lose your account!' What is it probably?",
+        "options": [
+          "A real warning",
+          "A phishing trick",
+          "A game update",
+          "A birthday card"
+        ],
+        "correct_index": 1
+      },
+      {
+        "question": "What does encryption do?",
+        "options": [
+          "Deletes messages",
+          "Makes Wi-Fi faster",
+          "Scrambles messages so only someone with the key can read them",
+          "Shares passwords"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Why should every account have a different password?",
+        "options": [
+          "It's more fun",
+          "Websites require exactly 3 passwords",
+          "So one leaked password can't unlock all your accounts",
+          "Passwords expire every day"
+        ],
+        "correct_index": 2
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Introduction to Terraform & IaC",
-      "content_md": "# Introduction to Terraform & IaC\n\nInfrastructure as Code (IaC) means defining your cloud resources in code files that can be versioned, reviewed, tested, and automated — just like software.\n\n## Why IaC?\n\n| Manual (ClickOps) | Infrastructure as Code |\n|-------------------|----------------------|\n| Click through console | Write declarative config |\n| Undocumented | Self-documenting |\n| Unreproducible | Exact same every time |\n| No audit trail | Git history |\n| Error-prone at scale | Automated |\n\n## IaC Tools Comparison\n\n| Tool | Provider | Language | Approach |\n|------|----------|---------|----------|\n| **Terraform** | Multi-cloud | HCL | Declarative |\n| CloudFormation | AWS only | YAML/JSON | Declarative |\n| Pulumi | Multi-cloud | Python/TS/Go | Imperative |\n| Ansible | Any | YAML | Procedural |\n| CDK | AWS | Python/TS | Imperative |\n\n## Terraform Basics\n\nTerraform uses **HCL** (HashiCorp Configuration Language):\n\n```hcl\n# main.tf\nprovider \"aws\" {\n  region = \"us-east-1\"\n}\n\nresource \"aws_instance\" \"web\" {\n  ami           = \"ami-0c55b159cbfafe1f0\"\n  instance_type = \"t3.micro\"\n\n  tags = {\n    Name        = \"FlyBeta-Web\"\n    Environment = \"production\"\n  }\n}\n```\n\n## The Terraform Workflow\n\n```bash\n# 1. Initialize (download providers)\nterraform init\n\n# 2. Preview changes\nterraform plan\n# + aws_instance.web will be created\n#   + ami: \"ami-0c55b159cbfafe1f0\"\n#   + instance_type: \"t3.micro\"\n\n# 3. Apply changes\nterraform apply\n# Do you want to perform these actions? yes\n# aws_instance.web: Creating...\n# aws_instance.web: Creation complete after 35s\n\n# 4. Destroy when done\nterraform destroy\n```\n\n## Declarative vs Imperative\n\n```\nImperative (HOW):          Declarative (WHAT):\n\"Create a VPC\"             \"I want a VPC\"\n\"Create a subnet\"          \"I want a subnet in that VPC\"\n\"Create an instance\"       \"I want an instance in that subnet\"\n\"Attach a volume\"          \"I want a volume on that instance\"\n\nTerraform figures out      You describe the end state.\nthe order automatically.   Terraform makes it happen.\n```\n\n## Key Concepts\n\n| Concept | Description |\n|---------|------------|\n| Provider | Cloud platform plugin (AWS, GCP, Azure) |\n| Resource | A single infrastructure object |\n| Data source | Read existing infrastructure |\n| Variable | Parameterize configs |\n| Output | Export values |\n| Module | Reusable group of resources |\n| State | Terraform's record of what exists |",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Super Strong Passwords",
+      "content_md": "# Super Strong Passwords 🔐\n\n<buddy mood=\"think\">Your password is the key to your accounts. A weak key is easy to copy. Let's make yours super strong!</buddy>\n\nComputers can guess **billions** of passwords very quickly, so short or common passwords get cracked fast.\n\nA strong password is:\n\n- 📏 **Long**: 12 or more characters is great\n- 🎲 **Hard to guess**: not your name, birthday or pet's name\n- 🧩 **Unique**: different for every account\n\nA great trick is a **passphrase**: a few random words joined together, like *purple-otter-jumps-tuba*. Easy to remember, hard to guess!\n\n<!-- step -->\n\n## Strong or weak? 💪\n\n<sortbins prompt=\"Sort each password.\" bins=\"Strong 💪|Weak 😬\" items=\"password123::1|cactus-moon-pickle-drum::0|your first name::1|12345678::1|Glitter_Robot_Swims_42::0|qwerty::1\" hint=\"Is it long, random and not about you?\" explain=\"Long, random passphrases are strong. Short, common or personal passwords are weak.\"></sortbins>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"qLMIK5YVgfA\"></watch>\n\n<!-- step -->\n\n## Password rules ✅\n\n<quickcheck question=\"Who should you share your password with?\" options=\"Your best friend|Anyone who asks nicely|Only a parent or trusted grown-up who helps look after your accounts|A website pop-up\" answer=\"2\" explain=\"Keep passwords secret. Only a trusted grown-up who helps manage your accounts should know them.\"></quickcheck>\n\n<pickword sentence=\"Using a different password for every account keeps them ___.\" options=\"safer|slower|smaller\" answer=\"0\" explain=\"If one password leaks, your other accounts stay safe.\"></pickword>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "State Files, Providers & Resources",
-      "content_md": "# State Files, Providers & Resources\n\n## Terraform State\n\nTerraform keeps a **state file** (`terraform.tfstate`) that maps your config to real cloud resources. It's the source of truth.\n\n```json\n{\n  \"resources\": [{\n    \"type\": \"aws_instance\",\n    \"name\": \"web\",\n    \"instances\": [{\n      \"attributes\": {\n        \"id\": \"i-abc123\",\n        \"ami\": \"ami-0c55b159cbfafe1f0\",\n        \"public_ip\": \"54.123.45.67\"\n      }\n    }]\n  }]\n}\n```\n\n### Remote State (Production)\n\nNever store state locally in production. Use a remote backend:\n\n```hcl\nterraform {\n  backend \"s3\" {\n    bucket         = \"flybeta-terraform-state\"\n    key            = \"prod/terraform.tfstate\"\n    region         = \"us-east-1\"\n    dynamodb_table = \"terraform-locks\"  # state locking\n    encrypt        = true\n  }\n}\n```\n\n## Providers\n\nProviders are plugins that interface with cloud APIs:\n\n```hcl\nterraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n    google = {\n      source  = \"hashicorp/google\"\n      version = \"~> 5.0\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = \"us-east-1\"\n}\n\nprovider \"google\" {\n  project = \"flybeta-prod\"\n  region  = \"us-central1\"\n}\n```\n\n## Resource Types\n\n### Compute\n```hcl\nresource \"aws_instance\" \"app\" {\n  ami           = \"ami-0c55b159cbfafe1f0\"\n  instance_type = \"t3.medium\"\n  key_name      = \"my-key\"\n  subnet_id     = aws_subnet.public.id\n\n  root_block_device {\n    volume_size = 20\n    volume_type = \"gp3\"\n  }\n}\n```\n\n### Networking\n```hcl\nresource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n  tags       = { Name = \"flybeta-vpc\" }\n}\n\nresource \"aws_subnet\" \"public\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.1.0/24\"\n  availability_zone = \"us-east-1a\"\n}\n\nresource \"aws_security_group\" \"web\" {\n  vpc_id = aws_vpc.main.id\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n```\n\n### Database\n```hcl\nresource \"aws_db_instance\" \"postgres\" {\n  engine               = \"postgres\"\n  engine_version       = \"16.1\"\n  instance_class       = \"db.t3.micro\"\n  allocated_storage    = 20\n  db_name              = \"flybeta\"\n  username             = var.db_username\n  password             = var.db_password\n  skip_final_snapshot  = true\n}\n```\n\n## Resource Dependencies\n\nTerraform builds a **dependency graph** automatically:\n\n```hcl\n# Terraform knows: VPC → Subnet → Instance\nresource \"aws_instance\" \"app\" {\n  subnet_id = aws_subnet.public.id  # implicit dependency\n}\n```",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Two Keys Are Better Than One",
+      "content_md": "# Two Keys Are Better Than One 🗝️🗝️\n\n<buddy mood=\"happy\">What if someone guesses your password? **Two-step login** gives your account a second lock!</buddy>\n\nWith **two-step login** (also called **2FA**), you need two things to log in:\n\n1. 🔑 Something you **know**: your password\n2. 📱 Something you **have**: a code sent to a phone or shown in an app\n\nEven if a thief learns your password, they still can't get in without the second key.\n\n<!-- step -->\n\n## Watch out for tricks 🎣\n\nSome messages pretend to be from a game, a bank or a school to steal your password. This trick is called **phishing**, like fishing for your secrets!\n\nWarning signs:\n\n- ⏰ **Hurry!** *Your account will be deleted in 1 hour!*\n- 🎁 **Too good to be true:** *You won 10,000 free coins!*\n- 🔗 A link asking you to **type your password**\n\n<sortbins prompt=\"Is each message probably safe, or a phishing trick?\" bins=\"Probably safe 🙂|Phishing trick 🎣\" items=\"Free game coins, just enter your password here!::1|Your teacher reminds the class about homework in the school app::0|URGENT: your account will be deleted unless you log in now!::1|A friend in class asks what time the match starts::0|Click this link to claim your prize phone::1|The game shows a news update inside the official app::0\" explain=\"Pressure, prizes and requests for passwords are classic phishing signs. When unsure, ask a grown-up.\"></sortbins>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"A message says you've won free coins if you type your password. What should you do?\" options=\"Type it quickly before the offer ends|Don't click, and tell a grown-up|Send it to your friends|Reply with your address\" answer=\"1\" explain=\"Real games and companies never ask for your password in a message. It's a phishing trick.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Variables, Outputs & Modules",
-      "content_md": "# Variables, Outputs & Modules\n\n## Variables\n\nParameterize your infrastructure for reuse across environments:\n\n```hcl\n# variables.tf\nvariable \"environment\" {\n  description = \"Deployment environment\"\n  type        = string\n  default     = \"dev\"\n\n  validation {\n    condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n    error_message = \"Environment must be dev, staging, or prod.\"\n  }\n}\n\nvariable \"instance_type\" {\n  type    = string\n  default = \"t3.micro\"\n}\n\nvariable \"db_password\" {\n  type      = string\n  sensitive = true  # won't show in logs\n}\n```\n\n```hcl\n# main.tf — using variables\nresource \"aws_instance\" \"app\" {\n  instance_type = var.instance_type\n  tags = {\n    Environment = var.environment\n  }\n}\n```\n\n### Setting Variables\n\n```bash\n# CLI flag\nterraform apply -var=\"environment=prod\"\n\n# .tfvars file\n# prod.tfvars\nenvironment   = \"prod\"\ninstance_type = \"t3.large\"\n\nterraform apply -var-file=\"prod.tfvars\"\n\n# Environment variable\nexport TF_VAR_db_password=\"supersecret\"\n```\n\n## Outputs\n\nExpose values after apply:\n\n```hcl\n# outputs.tf\noutput \"instance_ip\" {\n  description = \"Public IP of the web server\"\n  value       = aws_instance.app.public_ip\n}\n\noutput \"db_endpoint\" {\n  description = \"Database connection string\"\n  value       = aws_db_instance.postgres.endpoint\n  sensitive   = true\n}\n```\n\n```bash\nterraform output instance_ip\n# 54.123.45.67\n```\n\n## Modules\n\nModules are reusable packages of Terraform resources:\n\n```\nproject/\n├── main.tf\n├── variables.tf\n├── outputs.tf\n└── modules/\n    └── web-server/\n        ├── main.tf\n        ├── variables.tf\n        └── outputs.tf\n```\n\n```hcl\n# modules/web-server/main.tf\nresource \"aws_instance\" \"this\" {\n  ami           = var.ami\n  instance_type = var.instance_type\n  tags          = { Name = var.name }\n}\n\n# modules/web-server/variables.tf\nvariable \"ami\" { type = string }\nvariable \"instance_type\" { type = string }\nvariable \"name\" { type = string }\n```\n\n```hcl\n# main.tf — using the module\nmodule \"web_prod\" {\n  source        = \"./modules/web-server\"\n  ami           = \"ami-abc123\"\n  instance_type = \"t3.large\"\n  name          = \"prod-web\"\n}\n\nmodule \"web_staging\" {\n  source        = \"./modules/web-server\"\n  ami           = \"ami-abc123\"\n  instance_type = \"t3.micro\"\n  name          = \"staging-web\"\n}\n```\n\n## Terraform Registry Modules\n\n```hcl\nmodule \"vpc\" {\n  source  = \"terraform-aws-modules/vpc/aws\"\n  version = \"5.0.0\"\n\n  name = \"flybeta-vpc\"\n  cidr = \"10.0.0.0/16\"\n\n  azs             = [\"us-east-1a\", \"us-east-1b\"]\n  public_subnets  = [\"10.0.1.0/24\", \"10.0.2.0/24\"]\n  private_subnets = [\"10.0.10.0/24\", \"10.0.20.0/24\"]\n}\n```",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Secret Codes: Encryption",
+      "content_md": "# Secret Codes: Encryption 🕵️\n\n<buddy mood=\"wow\">When you send a message online, it's turned into secret code so nobody in between can read it. This is called **encryption**!</buddy>\n\nEncryption scrambles a message using a **key**. Only someone with the right key can unscramble it.\n\nOne of the oldest codes is the **Caesar cipher**, used over 2,000 years ago. You shift every letter along the alphabet. With a shift of 1:\n\n- A ➜ B, B ➜ C, C ➜ D...\n- *CAT* becomes *DBU*\n\nModern encryption uses maths that's far, far harder to crack, but the idea is the same: scramble with a key, unscramble with a key.\n\n<!-- step -->\n\n## Crack the code 🔓\n\n<pickword sentence=\"With a shift of 1, the word DPEF decodes to ___.\" options=\"CODE|DOGS|COLD\" answer=\"0\" hint=\"Move each letter back by one: D becomes C.\" explain=\"D to C, P to O, E to D, F to E: CODE!\"></pickword>\n\n<pickword sentence=\"With a shift of 1, the word HI becomes ___.\" options=\"IJ|GH|HJ\" answer=\"0\" hint=\"Move each letter forward by one.\" explain=\"H moves to I, and I moves to J, so HI becomes IJ.\"></pickword>\n\n<!-- step -->\n\n## Encryption is everywhere 🌐\n\n<flipcard front=\"🔒 Remember the padlock in the address bar from Level 5?\" back=\"That padlock means encryption is on. Everything you send to that website is scrambled on the way.\"></flipcard>\n\n<quickcheck question=\"What does encryption do?\" options=\"Makes files bigger|Scrambles messages so only someone with the key can read them|Deletes old messages|Speeds up Wi-Fi\" answer=\"1\" explain=\"Encryption keeps messages private while they travel across the internet.\"></quickcheck>",
+      "xp_reward": 25,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: Provision a Full Stack with Terraform",
-      "content_md": "# Hands-On: Provision a Full Stack with Terraform\n\nBuild a complete web application infrastructure — VPC, subnets, security groups, EC2 instance, and RDS database — all defined in code.\n\n## Project Structure\n\n```\nflybeta-infra/\n├── main.tf\n├── variables.tf\n├── outputs.tf\n├── terraform.tfvars\n└── modules/\n    └── (optional)\n```\n\n## main.tf\n\n```hcl\nterraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = var.region\n}\n\n# VPC\nresource \"aws_vpc\" \"main\" {\n  cidr_block           = \"10.0.0.0/16\"\n  enable_dns_hostnames = true\n  tags = { Name = \"${var.project}-vpc\" }\n}\n\n# Public Subnet\nresource \"aws_subnet\" \"public\" {\n  vpc_id                  = aws_vpc.main.id\n  cidr_block              = \"10.0.1.0/24\"\n  availability_zone       = \"${var.region}a\"\n  map_public_ip_on_launch = true\n  tags = { Name = \"${var.project}-public\" }\n}\n\n# Private Subnet\nresource \"aws_subnet\" \"private\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.10.0/24\"\n  availability_zone = \"${var.region}a\"\n  tags = { Name = \"${var.project}-private\" }\n}\n\n# Internet Gateway\nresource \"aws_internet_gateway\" \"igw\" {\n  vpc_id = aws_vpc.main.id\n}\n\nresource \"aws_route_table\" \"public\" {\n  vpc_id = aws_vpc.main.id\n  route {\n    cidr_block = \"0.0.0.0/0\"\n    gateway_id = aws_internet_gateway.igw.id\n  }\n}\n\nresource \"aws_route_table_association\" \"public\" {\n  subnet_id      = aws_subnet.public.id\n  route_table_id = aws_route_table.public.id\n}\n\n# Security Groups\nresource \"aws_security_group\" \"web\" {\n  name   = \"${var.project}-web-sg\"\n  vpc_id = aws_vpc.main.id\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [var.my_ip]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n\n# EC2 Instance\nresource \"aws_instance\" \"web\" {\n  ami                    = var.ami_id\n  instance_type          = var.instance_type\n  subnet_id              = aws_subnet.public.id\n  vpc_security_group_ids = [aws_security_group.web.id]\n  key_name               = var.key_name\n\n  user_data = <<-EOF\n    #!/bin/bash\n    apt-get update\n    apt-get install -y nginx\n    systemctl start nginx\n  EOF\n\n  tags = {\n    Name        = \"${var.project}-web\"\n    Environment = var.environment\n    ManagedBy   = \"terraform\"\n  }\n}\n```\n\n## variables.tf\n\n```hcl\nvariable \"project\"       { default = \"flybeta\" }\nvariable \"region\"        { default = \"us-east-1\" }\nvariable \"environment\"   { default = \"dev\" }\nvariable \"instance_type\" { default = \"t3.micro\" }\nvariable \"ami_id\"        { default = \"ami-0c55b159cbfafe1f0\" }\nvariable \"key_name\"      { type = string }\nvariable \"my_ip\"         { type = string }\n```\n\n## outputs.tf\n\n```hcl\noutput \"web_url\"    { value = \"http://${aws_instance.web.public_ip}\" }\noutput \"ssh_command\" { value = \"ssh -i ~/.ssh/${var.key_name}.pem ubuntu@${aws_instance.web.public_ip}\" }\n```\n\n## Deploy\n\n```bash\nterraform init\nterraform plan -var-file=dev.tfvars\nterraform apply -var-file=dev.tfvars\n\n# Visit the output URL!\ncurl $(terraform output -raw web_url)\n```\n\n## Challenge\n\nAdd an RDS PostgreSQL instance in the private subnet and output the connection string. Make sure the web server's security group can reach the database on port 5432.",
-      "xp_reward": 25,
-      "coins_reward": 10,
+      "title": "Bonus Mission: Secret Agent Messages!",
+      "content_md": "# ⭐ Bonus Mission: Secret Agent Messages!\n\n<buddy mood=\"happy\">Become a secret agent and send coded messages!</buddy>\n\n<tryit title=\"Mission: Make a cipher wheel\">Write the alphabet in a row. Underneath, write it again but shifted by 3, so A sits above D. Agree a secret shift number with a friend. Encode a short message, swap papers, and decode each other's messages!</tryit>\n\n<!-- step -->\n\n## Crack without the key 🧠\n\n<tryit title=\"Mission: Codebreaker\">Ask a friend to encode a message **without** telling you the shift. Try every shift from 1 to 25 until the message makes sense. How long did it take? Real modern encryption has so many possible keys that even super-fast computers couldn't try them all.</tryit>\n\n<quickcheck question=\"Why was the Caesar cipher easy to crack?\" options=\"It only has 25 possible shifts to try|It uses numbers|It is too long|Nobody knows the alphabet\" answer=\"0\" explain=\"With only 25 shifts, you can try them all. Modern encryption has an astronomically huge number of keys.\"></quickcheck>\n\n<!-- step -->\n\n## Level 7 almost done! 🏁\n\n<pickword sentence=\"A fake message that tries to steal your password is called ___.\" options=\"phishing|fishing rod|finishing\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! 3 out of 5 unlocks Level 8: robots doing chores. 🤖</buddy>",
+      "xp_reward": 30,
+      "coins_reward": 15,
       "is_mandatory": false
     }
   ]

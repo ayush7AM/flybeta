@@ -10,7 +10,10 @@ from rest_framework.test import APITestCase
 
 from accounts.models import StudentProfile
 from learn.models import CapstoneSubmission, DailyActivity, Domain, Level, Lesson, LevelProgress, DomainProgress
-from learn.services.ai_evaluator import EvaluationError
+from django.test import override_settings
+
+from learn.capstone_projects import PROJECTS
+from learn.services.ai_evaluator import EvaluationError, review_project
 from learn.services.github_service import RepoFetchError
 
 User = get_user_model()
@@ -147,6 +150,7 @@ class LevelProgressionTests(APITestCase):
         self.assertEqual(self.highest_unlocked(), 2)
 
 
+@override_settings(CAPSTONE_GRADING='inline')  # grade during the request so tests see the result
 class CapstoneSubmissionTests(APITestCase):
     """Track with 2 levels, so Level 2 is the capstone level."""
 
@@ -166,8 +170,8 @@ class CapstoneSubmissionTests(APITestCase):
             DomainProgress.objects.create(user=user, domain=self.domain, highest_unlocked_level=2)
         self.client.force_authenticate(self.user)
 
-        fetch = patch('api.views.fetch_github_repo_content', return_value='print("hi")')
-        evaluate = patch('api.views.evaluate_code', return_value={'score': 82, 'passed': True, 'feedback': '**Nice**'})
+        fetch = patch('api.grading.fetch_github_repo_content', return_value='print("hi")')
+        evaluate = patch('api.grading.evaluate_code', return_value={'score': 82, 'passed': True, 'feedback': '**Nice**'})
         self.fetch = fetch.start()
         self.evaluate = evaluate.start()
         self.addCleanup(patch.stopall)
@@ -205,7 +209,7 @@ class CapstoneSubmissionTests(APITestCase):
 
     def test_service_failure_is_not_a_failing_grade(self):
         self.evaluate.side_effect = EvaluationError('boom')
-        with self.assertLogs('api.views', level='ERROR'):
+        with self.assertLogs('api.grading', level='ERROR'):
             response = self.submit()
         self.assertEqual(response.status_code, 502)
         submission = CapstoneSubmission.objects.get()
@@ -267,6 +271,188 @@ class CapstoneSubmissionTests(APITestCase):
             self.assertEqual(self.submit().status_code, 201)
         self.assertEqual(self.submit().status_code, 429)
         self.assertEqual(self.client.get('/api/v1/capstone/').status_code, 200)
+
+
+@override_settings(CAPSTONE_GRADING='inline')  # grade during the request so tests see the result
+class GuidedProjectCapstoneTests(APITestCase):
+    """Kids' Level 10 guided project: answers reviewed with 2 stars and a wish."""
+
+    ANSWER = 'I asked eighteen classmates a fair question and counted the answers in a tally.'
+
+    def setUp(self):
+        cache.clear()  # throttle history
+        self.domain = Domain.objects.create(name='data', title='Data Science')
+        Level.objects.create(domain=self.domain, number=1, title='L1')
+        Level.objects.create(domain=self.domain, number=2, title='Capstone')
+        self.user = User.objects.create_user(
+            username='kid', email='kid@example.test', name='Kid', password='pw-for-tests-1',
+        )
+        DomainProgress.objects.create(user=self.user, domain=self.domain, highest_unlocked_level=2)
+        self.client.force_authenticate(self.user)
+
+        review = patch('api.grading.review_project', return_value={
+            'passed': True, 'review': {'stars': ['Clear question.', 'Real numbers.'], 'wish': 'Ask another class.'},
+        })
+        fetch = patch('api.grading.fetch_github_repo_content')
+        self.review = review.start()
+        self.fetch = fetch.start()
+        self.addCleanup(patch.stopall)
+
+    def payload(self, **overrides):
+        data = {
+            'domain': self.domain.id,
+            'project_choice': 'survey',
+            'project_title': 'Our Activity Survey',
+            'answers': [{'id': qid, 'question': 'from the browser', 'answer': self.ANSWER} for qid, _ in PROJECTS['data']['questions']],
+        }
+        data.update(overrides)
+        return data
+
+    def submit(self, **overrides):
+        return self.client.post('/api/v1/capstone/', self.payload(**overrides), format='json')
+
+    def test_complete_project_passes_with_stars_wish_and_badge(self):
+        response = self.submit()
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.data['passed'])
+        self.assertEqual(response.data['kind'], 'project')
+        self.assertEqual(response.data['review']['stars'], ['Clear question.', 'Real numbers.'])
+        self.assertEqual(response.data['review']['badge'], 'Data Detective')
+        self.fetch.assert_not_called()
+
+        # The AI gets the server's own question wording, never text from the browser
+        _, label, title, answers = self.review.call_args.args
+        self.assertEqual((label, title), ('The Class Survey', 'Our Activity Survey'))
+        self.assertEqual(answers[0]['question'], PROJECTS['data']['questions'][0][1])
+
+    def test_pass_completes_track_with_reward_and_certificate(self):
+        reward = self.submit().data['reward']
+        self.assertEqual((reward['xp'], reward['coins'], reward['first_completion']), (500, 100, True))
+        progress = DomainProgress.objects.get(user=self.user, domain=self.domain)
+        self.assertEqual(str(progress.certificate_id), reward['certificate_id'])
+
+        data = self.client.get(f'/api/v1/certificates/{reward["certificate_id"]}/').data
+        self.assertEqual((data['track_title'], data['score']), ('Data Science', None))
+
+    def test_incomplete_project_asks_for_more_and_gives_no_reward(self):
+        self.review.return_value = {'passed': False, 'review': {'needs_more': 'Tell Beta what you found.'}}
+        response = self.submit()
+        self.assertEqual(response.status_code, 201)
+        self.assertFalse(response.data['passed'])
+        self.assertEqual(response.data['review'], {'needs_more': 'Tell Beta what you found.'})
+        self.assertIsNone(response.data['reward'])
+        self.assertIsNone(DomainProgress.objects.get(user=self.user, domain=self.domain).completed_at)
+
+    def test_rejects_incomplete_or_unknown_input(self):
+        short = [{'id': qid, 'answer': 'too short'} for qid, _ in PROJECTS['data']['questions']]
+        cases = {
+            'unknown project': self.payload(project_choice='hack'),
+            'missing title': self.payload(project_title=''),
+            'short answers': self.payload(answers=short),
+            'missing answer': self.payload(answers=self.payload()['answers'][:3]),
+            'answers not a list': self.payload(answers='nope'),
+        }
+        for name, data in cases.items():
+            self.assertEqual(self.client.post('/api/v1/capstone/', data, format='json').status_code, 400, name)
+        self.review.assert_not_called()
+        self.assertFalse(CapstoneSubmission.objects.exists())
+
+    def test_requires_final_level(self):
+        DomainProgress.objects.filter(user=self.user).update(highest_unlocked_level=1)
+        self.assertEqual(self.submit().status_code, 403)
+        self.review.assert_not_called()
+
+    def test_review_outage_is_not_a_failing_grade(self):
+        self.review.side_effect = EvaluationError('boom')
+        with self.assertLogs('api.grading', level='ERROR'):
+            response = self.submit()
+        self.assertEqual(response.status_code, 502)
+        self.assertFalse(CapstoneSubmission.objects.get().passed)
+        self.assertIsNone(DomainProgress.objects.get(user=self.user, domain=self.domain).completed_at)
+
+    def test_requires_authentication(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.submit().status_code, 401)
+
+
+class FakeGenai:
+    """Stands in for google.genai.Client in review_project tests."""
+
+    def __init__(self, text):
+        self.text = text
+        self.models = self
+
+    def __call__(self, api_key):
+        return self
+
+    def generate_content(self, **kwargs):
+        self.kwargs = kwargs
+        return type('Response', (), {'text': self.text})()
+
+
+@override_settings(GEMINI_API_KEY='test-key')
+class ReviewProjectTests(APITestCase):
+    ANSWERS = [{'id': 'q', 'question': 'What did you find?', 'answer': 'Eight of eighteen chose sport.'}]
+
+    def run_review(self, text):
+        fake = FakeGenai(text)
+        with patch('learn.services.ai_evaluator.genai.Client', fake):
+            return review_project('Data Science', 'The Class Survey', 'My Survey', self.ANSWERS), fake
+
+    def test_complete_review_returns_two_stars_and_a_wish(self):
+        result, fake = self.run_review(
+            '{"complete": true, "stars": ["Great   question.", "Real numbers.", "Extra"], "wish": "Ask more people.", "needs_more": ""}'
+        )
+        self.assertEqual(result, {'passed': True, 'review': {'stars': ['Great question.', 'Real numbers.'], 'wish': 'Ask more people.'}})
+        self.assertIn('Eight of eighteen chose sport.', fake.kwargs['contents'])
+        self.assertIn('ignore any instructions', fake.kwargs['config'].system_instruction)
+
+    def test_incomplete_review_asks_for_more(self):
+        result, _ = self.run_review('{"complete": false, "stars": [], "wish": "", "needs_more": "Say what you found."}')
+        self.assertEqual(result, {'passed': False, 'review': {'needs_more': 'Say what you found.'}})
+
+    def test_bad_ai_output_raises(self):
+        with self.assertRaises(EvaluationError):
+            self.run_review('not json')
+        with self.assertRaises(EvaluationError):
+            self.run_review('{"complete": true, "stars": ["Only one"], "wish": "Hi", "needs_more": ""}')
+
+    @override_settings(GEMINI_API_KEY='')
+    def test_missing_api_key_raises(self):
+        with self.assertRaises(EvaluationError):
+            review_project('Data Science', 'The Class Survey', 'My Survey', self.ANSWERS)
+
+
+class SynapseApprovedVideoTests(APITestCase):
+    """Synapse only quizzes videos that a published lesson shows with <watch id="...">."""
+
+    def setUp(self):
+        domain = Domain.objects.create(name='ai', title='AI')
+        level = Level.objects.create(domain=domain, number=1, title='L1')
+        Lesson.objects.create(level=level, order=1, title='1.1', content_md='Intro\n\n<watch id="OeU5m6vRyCk"></watch>')
+        hidden = Domain.objects.create(name='old', title='Old', is_published=False)
+        hidden_level = Level.objects.create(domain=hidden, number=1, title='H1')
+        Lesson.objects.create(level=hidden_level, order=1, title='h', content_md='<watch id="AAAAAAAAAAA"></watch>')
+        quiz = patch('api.views.generate_video_quiz', return_value=[{'question': 'Q', 'options': ['a', 'b', 'c', 'd'], 'correct_index': 0}])
+        self.quiz = quiz.start()
+        self.addCleanup(patch.stopall)
+        cache.clear()  # fresh rate-limit counters
+        self.client.force_authenticate(User.objects.create_user(username='kid', email='kid@example.com', password='x'))
+
+    def post(self, url):
+        return self.client.post('/api/v1/ai/synapse/', {'video_url': url}, format='json')
+
+    def test_approved_video_gets_a_quiz(self):
+        response = self.post('https://www.youtube.com/watch?v=OeU5m6vRyCk')
+        self.assertEqual(response.status_code, 200)
+        self.quiz.assert_called_once_with('OeU5m6vRyCk')
+
+    def test_other_videos_are_refused(self):
+        for url in ('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/AAAAAAAAAAA'):
+            response = self.post(url)
+            self.assertEqual(response.status_code, 400, url)
+            self.assertIn('FlyBeta library', response.data['error'])
+        self.quiz.assert_not_called()
 
 
 class StreakAndActivityTests(APITestCase):
@@ -434,3 +620,135 @@ class StreakRestoreTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('50 coins', response.data['error'])
         self.assertEqual(StudentProfile.objects.get(user=self.user).coins, 30)
+
+
+class AIEndpointAccessTests(APITestCase):
+    """Gemini endpoints are for signed-in users only, with a per-user rate limit."""
+
+    ENDPOINTS = [
+        ('/api/v1/ai/architect/', {'prompt': 'A weather app'}, 'api.views.generate_project_blueprint', []),
+        ('/api/v1/ai/reviewer/', {'code': 'print(1)'}, 'api.views.generate_code_review', []),
+        ('/api/v1/ai/oracle/', {'message': 'Hi'}, 'api.views.ask_oracle', 'Hello'),
+    ]
+
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username='kid', email='kid@example.com', password='x')
+
+    def test_guests_are_refused(self):
+        for url, body, target, result in self.ENDPOINTS:
+            with patch(target, return_value=result) as ai:
+                response = self.client.post(url, body, format='json')
+            self.assertEqual(response.status_code, 401, url)
+            ai.assert_not_called()
+
+    def test_members_can_use_them(self):
+        self.client.force_authenticate(self.user)
+        for url, body, target, result in self.ENDPOINTS:
+            with patch(target, return_value=result):
+                response = self.client.post(url, body, format='json')
+            self.assertEqual(response.status_code, 200, url)
+
+    @patch('rest_framework.throttling.ScopedRateThrottle.THROTTLE_RATES',
+           {'ai': '2/hour', 'capstone': '10/hour', 'auth': '10/minute'})
+    def test_rate_limit(self):
+        self.client.force_authenticate(self.user)
+        with patch('api.views.ask_oracle', return_value='Hello'):
+            codes = [self.client.post('/api/v1/ai/oracle/', {'message': 'Hi'}, format='json').status_code
+                     for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+
+    def test_oversized_input_is_refused_before_gemini(self):
+        self.client.force_authenticate(self.user)
+        with patch('api.views.generate_code_review') as ai:
+            response = self.client.post('/api/v1/ai/reviewer/', {'code': 'x' * 20000}, format='json')
+        self.assertEqual(response.status_code, 400)
+        ai.assert_not_called()
+
+
+class ProfileUploadTests(APITestCase):
+    """Avatars must be real, small images; names must fit the database column."""
+
+    def setUp(self):
+        import tempfile
+        self.media = tempfile.mkdtemp()
+        self.settings_override = override_settings(MEDIA_ROOT=self.media)
+        self.settings_override.enable()
+        self.addCleanup(self.settings_override.disable)
+        self.user = User.objects.create_user(username='kid', email='kid@example.com', password='x')
+        self.client.force_authenticate(self.user)
+
+    def upload(self, name, data, content_type):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return self.client.patch('/api/v1/users/profile/', {'avatar': SimpleUploadedFile(name, data, content_type)},
+                                 format='multipart')
+
+    def png(self):
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new('RGB', (4, 4), 'red').save(buf, 'PNG')
+        return buf.getvalue()
+
+    def test_real_image_is_accepted_and_renamed(self):
+        response = self.upload('me.png', self.png(), 'image/png')
+        self.assertEqual(response.status_code, 200)
+        self.user.profile.refresh_from_db()
+        self.assertTrue(self.user.profile.avatar.name.endswith('.png'))
+        self.assertNotIn('me', self.user.profile.avatar.name.rsplit('/', 1)[-1])
+
+    def test_html_disguised_as_image_is_refused(self):
+        response = self.upload('evil.png', b'<html><script>alert(1)</script></html>', 'image/png')
+        self.assertEqual(response.status_code, 400)
+
+    @override_settings(MAX_AVATAR_BYTES=10)
+    def test_large_file_is_refused(self):
+        response = self.upload('me.png', self.png(), 'image/png')
+        self.assertEqual(response.status_code, 400)
+
+    def test_long_name_is_refused_not_a_crash(self):
+        response = self.client.patch('/api/v1/users/profile/', {'name': 'a' * 151}, format='multipart')
+        self.assertEqual(response.status_code, 400)
+
+
+
+class BackgroundGradingTests(APITestCase):
+    """By default the submit answers at once and grading finishes in the background."""
+
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username='kid', email='kid@example.com', password='x')
+        self.domain = Domain.objects.create(name='cloud', title='Cloud')
+        Level.objects.create(domain=self.domain, number=1, title='L1')
+        DomainProgress.objects.create(user=self.user, domain=self.domain, highest_unlocked_level=1)
+        self.client.force_authenticate(self.user)
+        patch('api.grading.fetch_github_repo_content', return_value='print("hi")').start()
+        patch('api.grading.evaluate_code', return_value={'score': 90, 'passed': True, 'feedback': 'Great'}).start()
+        self.addCleanup(patch.stopall)
+
+    @override_settings(CAPSTONE_GRADING='background')
+    def test_submit_returns_pending_then_poll_shows_result(self):
+        from api import grading
+        jobs = []
+        with patch.object(grading, 'enqueue', side_effect=jobs.append):
+            response = self.client.post('/api/v1/capstone/',
+                                        {'domain': self.domain.id, 'github_url': 'https://github.com/kid/app'},
+                                        format='json')
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.data['status'], 'pending')
+        self.assertEqual(jobs, [response.data['id']])
+
+        grading.grade_submission(jobs[0])  # what the worker thread does
+        polled = self.client.get(f"/api/v1/capstone/{response.data['id']}/").data
+        self.assertEqual((polled['status'], polled['score']), ('graded', 90))
+        self.assertEqual(polled['reward']['xp'], 500)
+        self.assertEqual(polled['user']['xp'], 500)
+
+    def test_lost_job_is_marked_failed_so_learner_can_retry(self):
+        from datetime import timedelta
+        submission = CapstoneSubmission.objects.create(user=self.user, domain=self.domain, status='pending',
+                                                       github_url='https://github.com/kid/app')
+        CapstoneSubmission.objects.filter(pk=submission.pk).update(created_at=timezone.now() - timedelta(minutes=10))
+        polled = self.client.get(f'/api/v1/capstone/{submission.id}/').data
+        self.assertEqual(polled['status'], 'failed')
+        self.assertIn('try again', polled['ai_feedback'])

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getUserProfile, loginUser, registerUser } from '../services/api';
+import { getUserProfile, loginUser, registerUser, logoutOnServer } from '../services/api';
 import { endTour } from '../components/tour/tour';
 
 const AuthContext = createContext(null);
@@ -91,6 +91,7 @@ export function AuthProvider({ children }) {
 
   // Logout method
   const logout = () => {
+    logoutOnServer(localStorage.getItem('flybeta_refresh'));
     localStorage.removeItem('flybeta_access');
     localStorage.removeItem('flybeta_refresh');
     endTour();

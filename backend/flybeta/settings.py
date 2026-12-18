@@ -25,15 +25,23 @@ load_dotenv(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-11q#rgngwp+klrmw-(2crp26#@70o4vddm*n#51-wyf$5v2tte')
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+
+# The secret key always comes from the environment in production. Local
+# development (DEBUG on) gets a throwaway key so the app still starts.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DEBUG is False.')
+    SECRET_KEY = 'dev-only-insecure-key-do-not-use-in-production'
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 # API Keys
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.6-flash')  # one place for every AI feature
 GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN', '')
 
 
@@ -49,6 +57,7 @@ INSTALLED_APPS = [
     # Third-party
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     # Project apps
     'accounts',
@@ -164,6 +173,8 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'capstone': '10/hour',  # per user; each submission costs GitHub + Gemini calls
+        'ai': os.environ.get('AI_RATE_LIMIT', '30/hour'),  # per user, shared by all Gemini endpoints
+        'auth': '10/minute',  # per IP: login, register, password reset
     },
 }
 
@@ -183,7 +194,7 @@ SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
     'ROTATE_REFRESH_TOKENS': True,
-    'BLACKLIST_AFTER_ROTATION': False,
+    'BLACKLIST_AFTER_ROTATION': True,  # a used refresh token can't be reused
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
@@ -198,12 +209,61 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+if not EMAIL_HOST_USER and DEBUG:
+    # No SMTP account configured locally: print emails to the console instead
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Public address of the React app, used in links inside emails
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
 
 # ---------------------------------------------------------------------------
 # CORS — allow all in development
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if os.environ.get('CORS_ALLOWED_ORIGINS') else []
-CORS_ALLOW_ALL_ORIGINS = not CORS_ALLOWED_ORIGINS  # True in dev (no CORS_ALLOWED_ORIGINS set), locked down in prod
+CORS_ALLOW_ALL_ORIGINS = DEBUG and not CORS_ALLOWED_ORIGINS  # open only in local dev
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+
+
+# ---------------------------------------------------------------------------
+# Production hardening — on whenever DEBUG is off
+# ---------------------------------------------------------------------------
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')  # Render terminates TLS
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', 60 * 60 * 24 * 30))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Not on the browser HSTS preload list: that is hard to undo and needs a custom domain
+    SILENCED_SYSTEM_CHECKS = ['security.W021']
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+    # Only the JSON API is public in production; no browsable HTML API
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ['rest_framework.renderers.JSONRenderer']
+
+# Uploaded files: local disk by default; set the AWS_* variables to keep them
+# in S3-compatible storage (Supabase Storage, Cloudflare R2, AWS S3), which
+# survives redeploys on hosts with a temporary disk such as Render.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+                    if not DEBUG else 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
+    STORAGES['default'] = {'BACKEND': 'storages.backends.s3.S3Storage'}
+    AWS_STORAGE_BUCKET_NAME = os.environ['AWS_STORAGE_BUCKET_NAME']
+    AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL') or None
+    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME') or None
+    AWS_S3_CUSTOM_DOMAIN = os.environ.get('AWS_S3_CUSTOM_DOMAIN') or None
+    AWS_QUERYSTRING_AUTH = False  # avatars are public images
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_DEFAULT_ACL = None
+
+# Capstone grading: 'background' (thread pool, see api/grading.py) or 'inline'
+CAPSTONE_GRADING = os.environ.get('CAPSTONE_GRADING', 'background')
+
+# Largest avatar upload accepted, in bytes
+MAX_AVATAR_BYTES = 2 * 1024 * 1024
 
 
 # ---------------------------------------------------------------------------

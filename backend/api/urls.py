@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter
 from api.views import (
     DomainViewSet, LevelViewSet, LessonViewSet, UserMeView, UserProfileView, UserActivityView, StreakRestoreView,
     BlueprintView, CodeReviewView, SynapseExtractView, OracleChatView, CapstoneSubmissionViewSet,
-    CertificateView,
+    CertificateView, HealthView,
 )
 
 router = DefaultRouter()
@@ -16,6 +16,7 @@ router.register(r'capstone', CapstoneSubmissionViewSet, basename='capstone')
 app_name = 'api'
 
 urlpatterns = [
+    path('health/', HealthView.as_view(), name='health'),
     path('users/me/', UserMeView.as_view(), name='user-me'),
     path('users/profile/', UserProfileView.as_view(), name='user-profile'),
     path('users/activity/', UserActivityView.as_view(), name='user-activity'),

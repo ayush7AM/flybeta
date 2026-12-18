@@ -309,6 +309,19 @@ body {
   padding-left: 24px;
 }
 
+/* Tailwind's preflight removes list markers; lessons need them back */
+.markdown-content ul {
+  list-style: disc;
+}
+
+.markdown-content ol {
+  list-style: decimal;
+}
+
+.markdown-content li::marker {
+  font-weight: 700;
+}
+
 .markdown-content li {
   font-size: 16px;
   line-height: 1.7;
@@ -343,6 +356,93 @@ body {
   border: none;
   padding: 0;
   color: inherit;
+}
+
+/* ── Kid-friendly lesson body ────────────────────────────────────────────── */
+/* Bigger, roomier text for young readers; the card stays still while tapping. */
+.lesson-body.brutalist-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-brutal);
+}
+
+.lesson-body .markdown-content p,
+.lesson-body .markdown-content li {
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.lesson-body .markdown-content h1 {
+  font-size: 32px;
+  border-bottom-width: 4px;
+}
+
+.lesson-body .markdown-content h2 {
+  font-size: 22px;
+  margin-top: 28px;
+}
+
+.lesson-body .markdown-content table {
+  border-collapse: collapse;
+  margin: 0 0 20px 0;
+  font-size: 16px;
+}
+
+.lesson-body .markdown-content th,
+.lesson-body .markdown-content td {
+  border: 2px solid var(--color-ink);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.lesson-body .markdown-content blockquote {
+  margin: 0 0 16px 0;
+  padding: 8px 16px;
+  border-left: 6px solid var(--color-primary);
+  background: var(--color-canvas);
+}
+
+/* Text inside the fixed-colour lesson widgets stays dark in every theme */
+.lesson-buddy-text,
+.lesson-buddy-text p,
+.lesson-tryit-text,
+.lesson-tryit-text p {
+  color: #111111 !important;
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.lesson-step {
+  animation: lessonStepIn 0.25s ease-out;
+}
+
+@keyframes lessonStepIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.lesson-choice:not(:disabled):hover {
+  transform: translate(-1px, -1px);
+}
+
+.lesson-choice:not(:disabled):active {
+  transform: translate(3px, 3px);
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-step { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .lesson-body .markdown-content p,
+  .lesson-body .markdown-content li {
+    font-size: 17px;
+  }
+
+  .lesson-body .markdown-content h1 {
+    font-size: 26px;
+  }
 }
 
 /* ── Oracle Widget ───────────────────────────────────────────────────────── */

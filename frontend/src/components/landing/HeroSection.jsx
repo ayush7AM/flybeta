@@ -50,8 +50,8 @@ export default function HeroSection() {
 
         {/* Subheading */}
         <p className="mt-8 max-w-2xl text-lg md:text-xl text-ink leading-relaxed m-0">
-          Master <strong>AI &amp; Machine Learning</strong>, <strong>Cloud Computing</strong> and <strong>Data Science</strong> with
-          bite-sized lessons, boss quizzes that unlock every level, and a capstone graded by AI.
+          For curious kids aged 10–13: discover how <strong>AI</strong>, <strong>the Cloud</strong> and <strong>Data</strong> really work
+          with short hands-on lessons, boss quizzes that unlock every level, and a final project that Beta the robot reviews.
         </p>
 
         {/* Actions */}

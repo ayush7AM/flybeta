@@ -62,10 +62,10 @@ class LevelProgressAdmin(admin.ModelAdmin):
 
 @admin.register(CapstoneSubmission)
 class CapstoneSubmissionAdmin(admin.ModelAdmin):
-    list_display = ('user', 'domain', 'status', 'score', 'passed', 'created_at')
-    list_filter = ('domain', 'status', 'passed')
-    search_fields = ('user__username', 'domain__title')
-    readonly_fields = ('ai_feedback', 'score', 'passed', 'created_at', 'updated_at')
+    list_display = ('user', 'domain', 'kind', 'project_title', 'status', 'score', 'passed', 'created_at')
+    list_filter = ('domain', 'kind', 'status', 'passed')
+    search_fields = ('user__username', 'domain__title', 'project_title')
+    readonly_fields = ('answers', 'review', 'ai_feedback', 'score', 'passed', 'created_at', 'updated_at')
 
 
 @admin.register(DailyActivity)

@@ -13,3 +13,4 @@ Pillow>=10.0.0
 sentry-sdk>=2.0
 gunicorn>=22.0.0
 whitenoise>=6.7.0
+django-storages[s3]>=1.14

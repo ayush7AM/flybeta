@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Render build script for Django backend
+# Render build script for the Django backend
 set -o errexit
 
 pip install -r requirements.txt
 
 python manage.py collectstatic --no-input
-python manage.py migrate
-python manage.py load_level_content || echo "load_level_content skipped (command may not exist yet)"
-
+python manage.py migrate --no-input
+# Sync lessons from content/*.json into the database (keeps user progress)
+python manage.py load_level_content

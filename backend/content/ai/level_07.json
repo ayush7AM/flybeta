@@ -7,92 +7,92 @@
   },
   "level": {
     "number": 7,
-    "title": "MLOps & AI Deployment",
-    "description": "Ship your models to production — build API endpoints, containerize AI workloads, monitor for drift, and understand the ethics of deploying AI at scale.",
+    "title": "Train Your Own Model",
+    "description": "Become an AI builder: plan a project, collect varied examples, train an image AI with Teachable Machine, then test and improve it, with no coding needed.",
     "quiz_data": [
       {
-        "question": "Why do we serialize (save) a trained model, e.g. with joblib or ONNX?",
+        "question": "In an image AI project, what is a class?",
         "options": [
-          "So it can be loaded and served later without retraining",
-          "To make it more accurate",
-          "To delete the training data",
-          "To turn it into a dataset"
-        ],
-        "correct_index": 0
-      },
-      {
-        "question": "What is a model registry for?",
-        "options": [
-          "Storing raw training images",
-          "Tracking model versions, their metrics and which one is in production",
-          "Writing documentation",
-          "Labeling data"
+          "A school lesson",
+          "One of the groups the AI learns to recognise",
+          "A type of webcam",
+          "The AI's teacher"
         ],
         "correct_index": 1
       },
       {
-        "question": "In the MLOps lessons, what is FastAPI used for?",
+        "question": "Which pair of classes would be EASIEST for a webcam AI to learn?",
         "options": [
-          "Training neural networks",
-          "Visualising data",
-          "Exposing a model as an HTTP API that returns predictions",
-          "Cleaning CSV files"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What is data drift?",
-        "options": [
-          "A bug in the training code",
-          "Moving data between clouds",
-          "Losing data during a backup",
-          "Live input data changing so it no longer looks like the training data"
+          "Two identical pencils",
+          "Two tiny ants",
+          "Your normal face vs a very slightly different face",
+          "A banana vs a mug"
         ],
         "correct_index": 3
       },
       {
-        "question": "Why package an ML service in a Docker container?",
+        "question": "Why should you record examples with different angles, light and backgrounds?",
         "options": [
-          "So the model, code and dependencies run the same way everywhere",
-          "Because Docker makes models more accurate",
-          "To avoid writing an API",
-          "To skip testing"
+          "So the AI learns the hand shape, not the background",
+          "To make the files bigger",
+          "Because the webcam needs exercise",
+          "It doesn't matter"
         ],
         "correct_index": 0
+      },
+      {
+        "question": "Your AI guesses 'paper' even when no hand is showing. What is the best fix?",
+        "options": [
+          "Delete the paper class",
+          "Turn off the light",
+          "Add a 'nothing' class with empty-background examples",
+          "Train for less time"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "What should you do after training your AI?",
+        "options": [
+          "Never use it",
+          "Test it with new examples, then improve it",
+          "Delete the examples",
+          "Assume it is perfect"
+        ],
+        "correct_index": 1
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Model Packaging & Serialization",
-      "content_md": "# Model Packaging & Serialization\n\nA model in a Jupyter notebook is a prototype. A model in production needs to be packaged, versioned, and reproducible.\n\n## Saving Models\n\n### Scikit-Learn (joblib/pickle)\n\n```python\nimport joblib\nfrom sklearn.ensemble import RandomForestClassifier\n\nmodel = RandomForestClassifier(n_estimators=100)\nmodel.fit(X_train, y_train)\n\n# Save\njoblib.dump(model, 'model_v1.joblib')\n\n# Load\nloaded_model = joblib.load('model_v1.joblib')\npredictions = loaded_model.predict(X_test)\n```\n\n### PyTorch\n\n```python\nimport torch\n\n# Save model weights (recommended)\ntorch.save(model.state_dict(), 'model_v1.pth')\n\n# Load\nmodel = MyModel()\nmodel.load_state_dict(torch.load('model_v1.pth'))\nmodel.eval()\n```\n\n### ONNX (Universal Format)\n\nExport to ONNX for framework-agnostic deployment:\n\n```python\nimport torch.onnx\n\ndummy_input = torch.randn(1, 3, 224, 224)\ntorch.onnx.export(model, dummy_input, 'model.onnx',\n                  input_names=['image'],\n                  output_names=['prediction'],\n                  dynamic_axes={'image': {0: 'batch_size'}})\n```\n\n## Model Registry\n\nA model registry tracks model versions, metadata, and lineage:\n\n| Tool | Type | Features |\n|------|------|----------|\n| MLflow | Open source | Tracking, registry, deployment |\n| Weights & Biases | SaaS | Experiment tracking, registry |\n| Vertex AI Model Registry | GCP | Managed, auto-scaling |\n| SageMaker Model Registry | AWS | Managed, CI/CD integration |\n\n```python\nimport mlflow\n\nwith mlflow.start_run():\n    mlflow.log_param('n_estimators', 100)\n    mlflow.log_param('max_depth', 5)\n    mlflow.log_metric('accuracy', 0.95)\n    mlflow.log_metric('f1_score', 0.93)\n    \n    # Register the model\n    mlflow.sklearn.log_model(model, 'model',\n        registered_model_name='flybeta-classifier')\n```\n\n## Model Versioning Best Practices\n\n| Practice | Why |\n|----------|-----|\n| Semantic versioning (v1.2.3) | Track breaking changes |\n| Store with training data hash | Reproducibility |\n| Log all hyperparameters | Know exactly what was trained |\n| Tag with deployment stage | dev/staging/production |\n| Store evaluation metrics | Compare versions |",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Plan Your AI Project",
+      "content_md": "# Plan Your AI Project 📋\n\n<buddy mood=\"wow\">This is the level where **you** become an AI builder! You'll plan, train and test a real image AI, with no coding needed.</buddy>\n\nWe'll use a free website called **Teachable Machine** by Google. It lets you train an AI with your webcam, right in your web browser.\n\n<buddy mood=\"think\">Always ask a grown-up before using a webcam website, and only record people who say it's OK.</buddy>\n\nEvery AI project starts with a plan:\n\n1. 🎯 **What should it recognise?** Example: rock, paper or scissors hand signs\n2. 🗂️ **What are the groups?** Each group is called a **class**\n3. 📸 **What examples will you show it?**\n\n<!-- step -->\n\n## Good classes, tricky classes 🤔\n\nClasses work best when they **look clearly different** from each other.\n\n<sortbins prompt=\"Which class pairs would be easy for a webcam AI to tell apart, and which would be really tricky?\" bins=\"Easy to tell apart ✅|Really tricky ⚠️\" items=\"Thumbs up vs thumbs down::0|Two almost identical pencils::1|A banana vs a mug::0|Your happy face vs your very slightly happy face::1|Hand open vs fist::0|Two tiny ants::1\" hint=\"Could YOU tell them apart instantly from a webcam picture?\" explain=\"Pick classes that look clearly different. Tiny differences are hard even for a well-trained AI.\"></sortbins>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"T2qQGqZxkD0\"></watch>\n\n<!-- step -->\n\n## Pick your project 🎨\n\nSome great first projects:\n\n- ✊✋✌️ **Rock, paper, scissors**: three hand signs\n- ♻️ **Recycling helper**: a can, a bottle and paper\n- 🐱 **Pet detector**: your pet vs an empty room\n- 😀 **Mood mirror**: smile vs frown\n\n<quickcheck question=\"For a rock-paper-scissors AI, how many classes do you need?\" options=\"1|2|3|10\" answer=\"2\" explain=\"One class each for rock, paper and scissors.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Building Inference APIs with FastAPI",
-      "content_md": "# Building Inference APIs with FastAPI\n\nFastAPI is the modern Python framework of choice for ML serving — it's fast, auto-generates docs, and supports async natively.\n\n## Basic Inference API\n\n```python\n# app.py\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\nimport joblib\nimport numpy as np\n\napp = FastAPI(title='FlyBeta ML API', version='1.0.0')\n\n# Load model at startup (once)\nmodel = joblib.load('model_v1.joblib')\n\nclass PredictionRequest(BaseModel):\n    features: list[float]\n\nclass PredictionResponse(BaseModel):\n    prediction: int\n    probability: float\n    model_version: str = 'v1.0.0'\n\n@app.post('/predict', response_model=PredictionResponse)\ndef predict(request: PredictionRequest):\n    try:\n        X = np.array([request.features])\n        prediction = model.predict(X)[0]\n        probability = model.predict_proba(X)[0].max()\n        \n        return PredictionResponse(\n            prediction=int(prediction),\n            probability=float(probability),\n        )\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=str(e))\n\n@app.get('/health')\ndef health():\n    return {'status': 'healthy', 'model_loaded': model is not None}\n```\n\n## Run It\n\n```bash\npip install fastapi uvicorn\nuvicorn app:app --host 0.0.0.0 --port 8000 --reload\n```\n\n## Auto-Generated Docs\n\nFastAPI automatically creates interactive API documentation:\n- Swagger UI: `http://localhost:8000/docs`\n- ReDoc: `http://localhost:8000/redoc`\n\n## Batch Predictions\n\n```python\nclass BatchRequest(BaseModel):\n    instances: list[list[float]]\n\n@app.post('/predict/batch')\ndef predict_batch(request: BatchRequest):\n    X = np.array(request.instances)\n    predictions = model.predict(X)\n    probabilities = model.predict_proba(X).max(axis=1)\n    \n    return {\n        'predictions': predictions.tolist(),\n        'probabilities': probabilities.tolist(),\n        'count': len(predictions),\n    }\n```\n\n## Model Warm-Up\n\n```python\nfrom contextlib import asynccontextmanager\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    # Startup: warm up the model\n    global model\n    model = joblib.load('model_v1.joblib')\n    dummy = np.zeros((1, model.n_features_in_))\n    model.predict(dummy)  # warm cache\n    print('Model loaded and warmed up!')\n    yield\n    # Shutdown\n    print('Shutting down...')\n\napp = FastAPI(lifespan=lifespan)\n```\n\n## Testing the API\n\n```python\nimport requests\n\nresponse = requests.post(\n    'http://localhost:8000/predict',\n    json={'features': [5.1, 3.5, 1.4, 0.2]}\n)\nprint(response.json())\n# {'prediction': 0, 'probability': 0.97, 'model_version': 'v1.0.0'}\n```",
+      "title": "Collect and Train",
+      "content_md": "# Collect and Train 📸\n\n<buddy mood=\"happy\">Time to collect your examples! Remember Level 2: lots of varied, correctly labelled examples make a smart AI.</buddy>\n\nIn Teachable Machine, choose **Image Project**, then:\n\n1. Rename *Class 1* and *Class 2* to your class names, and add more classes if you need them\n2. Click **Webcam** under a class and **hold the record button** to capture examples\n3. Collect about **50 or more** examples for each class\n4. Click **Train Model** and wait\n\n<!-- step -->\n\n## Variety wins 🌈\n\nWhen you record, change things up:\n\n- 🔄 Move your hand to different spots and angles\n- 🔆 Try brighter and darker light\n- 🖼️ Use a couple of different backgrounds\n- ✋ If friends agree, use different hands\n\n<quickcheck question=\"You recorded 50 rock examples, but all in exactly the same spot. What could go wrong?\" options=\"Nothing at all|The AI might fail when your hand is somewhere else|The AI will get faster|The webcam will break\" answer=\"1\" hint=\"Remember the red apples in Level 1.\" explain=\"Without variety, the AI may learn the spot instead of the hand shape.\"></quickcheck>\n\n<!-- step -->\n\n## The builder's checklist ✅\n\n<sortit prompt=\"Put the training steps in order.\" items=\"Name your classes|Record examples for each class|Add variety: angles, light, backgrounds|Click Train Model|Try it out in the preview\" hint=\"You need classes before you can record into them.\" explain=\"Name, record, add variety, train, try. You just followed the real AI recipe!\"></sortit>",
       "xp_reward": 20,
-      "coins_reward": 5,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Monitoring Drift & AI Ethics",
-      "content_md": "# Monitoring Drift & AI Ethics\n\nDeploying a model is not the end — it's the beginning. Models degrade over time and can cause real harm if unchecked.\n\n## Model Drift\n\nModel performance degrades when the real world changes but the model stays the same.\n\n### Types of Drift\n\n| Drift Type | What Changes | Example |\n|-----------|-------------|--------|\n| Data drift | Input distribution shifts | Customer demographics change |\n| Concept drift | Relationship between input & output changes | New fraud patterns emerge |\n| Feature drift | A specific feature's distribution shifts | Average order value increases |\n\n## Detecting Drift\n\n```python\nfrom scipy import stats\nimport numpy as np\n\ndef detect_drift(reference_data, production_data, threshold=0.05):\n    \"\"\"Kolmogorov-Smirnov test for distribution shift.\"\"\"\n    results = {}\n    for feature in reference_data.columns:\n        statistic, p_value = stats.ks_2samp(\n            reference_data[feature],\n            production_data[feature]\n        )\n        results[feature] = {\n            'statistic': statistic,\n            'p_value': p_value,\n            'drift_detected': p_value < threshold,\n        }\n    return results\n\ndrift = detect_drift(X_train, X_production)\nfor feature, result in drift.items():\n    if result['drift_detected']:\n        print(f'⚠️ DRIFT: {feature} (p={result[\"p_value\"]:.4f})')\n```\n\n## Monitoring Dashboard\n\n```python\nimport time\nfrom collections import deque\n\nclass ModelMonitor:\n    def __init__(self, window_size=1000):\n        self.predictions = deque(maxlen=window_size)\n        self.latencies = deque(maxlen=window_size)\n    \n    def log_prediction(self, input_data, prediction, latency_ms):\n        self.predictions.append(prediction)\n        self.latencies.append(latency_ms)\n    \n    def get_metrics(self):\n        return {\n            'avg_latency_ms': np.mean(self.latencies),\n            'p99_latency_ms': np.percentile(self.latencies, 99),\n            'prediction_distribution': dict(\n                zip(*np.unique(list(self.predictions), return_counts=True))\n            ),\n            'total_predictions': len(self.predictions),\n        }\n```\n\n## AI Ethics & Safety\n\n### Bias Detection\n\n```python\nfrom sklearn.metrics import classification_report\n\n# Check performance across demographic groups\nfor group in ['male', 'female']:\n    mask = df['gender'] == group\n    report = classification_report(y_true[mask], y_pred[mask])\n    print(f'\\n=== {group.upper()} ===')\n    print(report)\n```\n\n### Fairness Metrics\n\n| Metric | Definition | Threshold |\n|--------|-----------|----------|\n| Demographic parity | Equal positive rates across groups | < 0.1 difference |\n| Equal opportunity | Equal true positive rates | < 0.1 difference |\n| Predictive parity | Equal precision across groups | < 0.1 difference |\n\n### Responsible AI Checklist\n\n- [ ] Test for bias across demographic groups\n- [ ] Document model limitations and failure modes\n- [ ] Implement human-in-the-loop for high-stakes decisions\n- [ ] Provide explanations for predictions (SHAP, LIME)\n- [ ] Set up monitoring and alerting\n- [ ] Plan for model updates and retraining\n- [ ] Comply with regulations (GDPR, CCPA)\n- [ ] Create a model card documenting intended use\n\n## Model Cards\n\n```markdown\n# Model Card: Customer Churn Predictor v2.1\n\n## Intended Use\n- Predict which customers are likely to churn\n- NOT for individual denial of service\n\n## Training Data\n- 50,000 customer records (Jan 2023 - Dec 2023)\n- Demographics: Age 18-80, US customers only\n\n## Performance\n- Overall AUC: 0.89\n- Male AUC: 0.88, Female AUC: 0.90\n\n## Limitations\n- Not tested on international customers\n- Accuracy drops for customers < 3 months tenure\n```",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Test, Fix, Repeat",
+      "content_md": "# Test, Fix, Repeat 🔧\n\n<buddy mood=\"think\">Your AI is trained, so is it finished? Not yet! Real AI builders test, find problems and improve, again and again.</buddy>\n\nTest your AI with **new** examples it hasn't seen:\n\n- A different hand, if a friend agrees\n- A new background\n- Different lighting\n\nWatch the **confidence bars** in the preview. Is it very sure, or only a little bit sure?\n\n<!-- step -->\n\n## Problem? Here's the fix! 🛠️\n\n<sortbins prompt=\"Match each problem to the best fix.\" bins=\"Add more varied examples 📸|Add a nothing class 🚫\" items=\"It mixes up rock and scissors in dim light::0|It guesses paper even when no hand is showing::1|It only works on your left hand::0|It picks a class when you walk out of view::1\" hint=\"Is the AI confused between classes, or guessing when nothing is there?\" explain=\"Confusion between classes needs more varied examples. Guessing when nothing is there needs a nothing class to choose instead.\"></sortbins>\n\n<flipcard front=\"🚫 Why add a nothing class?\" back=\"An AI always picks one of its classes. A nothing class, with examples of an empty background, gives it a sensible answer when there's no hand at all.\"></flipcard>\n\n<!-- step -->\n\n## Builder thinking 🧠\n\n<quickcheck question=\"Your AI is only 55% sure most of the time. What's a good next step?\" options=\"Give up|Add more, and more varied, examples and train again|Delete one class|Turn the webcam off\" answer=\"1\" explain=\"More good examples usually make an AI more accurate and more confident.\"></quickcheck>\n\n<pickword sentence=\"Real AI builders test, fix and ___.\" options=\"repeat|retire|rest\" answer=\"0\"></pickword>",
+      "xp_reward": 25,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: Deploy an ML API with Docker",
-      "content_md": "# Hands-On: Deploy an ML API with Docker\n\nPackage and deploy a complete ML inference service — from model training to containerized API.\n\n## Project Structure\n\n```\nml-service/\n├── app.py                # FastAPI application\n├── train.py              # Training script\n├── model/\n│   └── model.joblib      # Saved model\n├── requirements.txt\n├── Dockerfile\n└── docker-compose.yml\n```\n\n## Step 1: Train & Save\n\n```python\n# train.py\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\nimport joblib\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\npipeline = Pipeline([\n    ('scaler', StandardScaler()),\n    ('classifier', GradientBoostingClassifier(n_estimators=200, max_depth=4, random_state=42)),\n])\n\npipeline.fit(X_train, y_train)\nprint(f'Test Accuracy: {pipeline.score(X_test, y_test):.4f}')\n\njoblib.dump(pipeline, 'model/model.joblib')\nprint('Model saved to model/model.joblib')\n```\n\n## Step 2: FastAPI Application\n\n```python\n# app.py\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\nimport joblib\nimport numpy as np\nfrom contextlib import asynccontextmanager\nimport time\n\nmodel = None\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    global model\n    model = joblib.load('model/model.joblib')\n    print(f'Model loaded. Features: {model.n_features_in_}')\n    yield\n\napp = FastAPI(title='Cancer Prediction API', lifespan=lifespan)\n\nclass PredictRequest(BaseModel):\n    features: list[float]\n\n@app.post('/predict')\ndef predict(req: PredictRequest):\n    start = time.time()\n    X = np.array([req.features])\n    \n    if X.shape[1] != model.n_features_in_:\n        raise HTTPException(400, f'Expected {model.n_features_in_} features, got {X.shape[1]}')\n    \n    prediction = model.predict(X)[0]\n    probability = model.predict_proba(X)[0].tolist()\n    latency = (time.time() - start) * 1000\n    \n    return {\n        'prediction': 'malignant' if prediction == 0 else 'benign',\n        'confidence': max(probability),\n        'probabilities': {'malignant': probability[0], 'benign': probability[1]},\n        'latency_ms': round(latency, 2),\n    }\n\n@app.get('/health')\ndef health():\n    return {'status': 'healthy', 'model_loaded': model is not None}\n```\n\n## Step 3: Dockerfile\n\n```dockerfile\nFROM python:3.11-slim\n\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\n\nEXPOSE 8000\n\nHEALTHCHECK --interval=30s --timeout=5s \\\n  CMD curl -f http://localhost:8000/health || exit 1\n\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\n## Step 4: Build & Run\n\n```bash\ndocker build -t ml-api:1.0 .\ndocker run -d -p 8000:8000 --name ml-api ml-api:1.0\n\n# Test\ncurl -X POST http://localhost:8000/predict \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"features\": [17.99,10.38,122.8,1001.0,0.1184,0.2776,0.3001,0.1471,0.2419,0.07871,1.095,0.9053,8.589,153.4,0.006399,0.04904,0.05373,0.01587,0.03003,0.006193,25.38,17.33,184.6,2019.0,0.1622,0.6656,0.7119,0.2654,0.4601,0.1189]}'\n```\n\n## Expected Response\n\n```json\n{\n  \"prediction\": \"malignant\",\n  \"confidence\": 0.993,\n  \"probabilities\": {\"malignant\": 0.993, \"benign\": 0.007},\n  \"latency_ms\": 2.34\n}\n```\n\n## Challenge\n\nAdd a `/predict/batch` endpoint that accepts multiple instances at once, and a `/metrics` endpoint that tracks total predictions, average latency, and prediction distribution.",
-      "xp_reward": 25,
-      "coins_reward": 10,
+      "title": "Bonus Mission: Your Rock-Paper-Scissors AI!",
+      "content_md": "# ⭐ Bonus Mission: Your Rock-Paper-Scissors AI!\n\n<buddy mood=\"cheer\">Let's put it all together and build the full project!</buddy>\n\n<tryit title=\"Mission: Build it\">With a grown-up, open Teachable Machine (teachablemachine.withgoogle.com) and start an **Image Project**. Make four classes: **Rock**, **Paper**, **Scissors** and **Nothing**. Record at least 50 varied examples for each, then click **Train Model**.</tryit>\n\n<!-- step -->\n\n## Play against your AI 🎮\n\n<tryit title=\"Mission: Test it like a pro\">Show your AI each hand sign 10 times in new positions. Keep score: how many did it get right out of 30? Write your score down, add more varied examples, train again and test again. Did your score go up?</tryit>\n\n<quickcheck question=\"Your AI got 21 out of 30 right. After adding varied examples it gets 27 out of 30. What does this show?\" options=\"Better data made a better AI|The AI got lucky|Hand signs changed|Testing doesn't matter\" answer=\"0\" explain=\"Improving the data improved the AI. That's how real AI teams work.\"></quickcheck>\n\n<!-- step -->\n\n## Level 7 almost done! 🏁\n\n<pickword sentence=\"Each group an AI learns to recognise is called a ___.\" options=\"class|clown|cloud\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">You trained a real AI. That's amazing! Beat the Boss Quiz (3 out of 5) to unlock Level 8. 💬</buddy>",
+      "xp_reward": 30,
+      "coins_reward": 15,
       "is_mandatory": false
     }
   ]

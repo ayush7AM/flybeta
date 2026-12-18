@@ -111,16 +111,16 @@ export const TOUR_PAGES = [
         element: '#tour-lesson-content',
         popover: {
           title: '🧠 Learn by Doing',
-          description: 'Lessons mix short explanations, code snippets and flip cards — tap a card to reveal the answer.',
+          description: 'Lessons come in small steps with Beta the robot, flip cards and mini games — quick checks, fill-the-gap, sorting and ordering. Solve each one to unlock the next step.',
           side: 'top',
           align: 'center',
         },
       },
       {
-        element: '#tour-complete-btn',
+        element: firstVisible('#tour-complete-btn', '#tour-step-nav'),
         popover: {
-          title: '✅ Complete & Continue',
-          description: 'Done reading? Hit this to bank the lesson\'s XP and coins and move to the next one. On a level\'s last lesson it becomes <b>Complete Level</b> — and on boss levels, the Boss Quiz appears here instead.',
+          title: '👣 Next & Finish',
+          description: 'Use <b>Next</b> to move through the steps. On the last step, <b>Finish lesson</b> banks the lesson\'s XP and coins and takes you to the next one. On a level\'s last lesson, the Boss Quiz appears below instead.',
           side: 'top',
           align: 'end',
         },
@@ -157,7 +157,7 @@ export const TOUR_PAGES = [
         element: '#tour-vision-tabs',
         popover: {
           title: '🎬 Vision',
-          description: '<b>Channels</b> is a curated feed of the best videos for each track. <b>Synapse</b> turns any YouTube link into a quick AI-generated quiz, so you can check what you learned.',
+          description: 'Every level has a short, hand-picked video. New videos unlock as you level up. Open one and <b>Synapse</b> makes a quick quiz about it, so you can check what you learned.',
           side: 'bottom',
           align: 'start',
         },

@@ -7,92 +7,92 @@
   },
   "level": {
     "number": 6,
-    "title": "RAG & Vector Databases",
-    "description": "Build AI systems that can reason over your own data — combining retrieval from vector stores with LLM generation for accurate, grounded responses.",
+    "title": "Smart Helpers Around You",
+    "description": "Uncover how voice helpers, recommendation feeds and hidden helpers like maps and spam filters use AI every day, and how to stay in charge.",
     "quiz_data": [
       {
-        "question": "What problem does Retrieval-Augmented Generation (RAG) solve?",
+        "question": "What does a voice helper do right after hearing its wake word?",
         "options": [
-          "It makes models train faster",
-          "It lets an LLM answer using your own or up-to-date documents it was never trained on",
-          "It removes the need for prompts",
-          "It compresses images"
+          "Speaks the answer",
+          "Turns your voice into text",
+          "Turns itself off",
+          "Plays music"
         ],
         "correct_index": 1
       },
       {
-        "question": "In a RAG pipeline, what does the retrieval step do?",
+        "question": "Which action tells a recommendation AI you probably DON'T like something?",
         "options": [
-          "Generates the final answer",
-          "Deletes old documents",
-          "Finds the document chunks most relevant to the question",
-          "Trains a new model"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What does a vector database store and search?",
-        "options": [
-          "Spreadsheets of prices",
-          "Embeddings, searched by similarity",
-          "Only images",
-          "User passwords"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "Why are documents split into chunks before indexing?",
-        "options": [
-          "To make them harder to read",
-          "Because databases cannot store long text",
-          "To remove duplicate words",
-          "So retrieval returns focused passages that fit in the model's context window"
+          "Watching it to the end",
+          "Sharing it",
+          "Liking it",
+          "Skipping it after a few seconds"
         ],
         "correct_index": 3
       },
       {
-        "question": "Which measure is commonly used to compare embeddings?",
+        "question": "What is a recommendation bubble?",
         "options": [
-          "Cosine similarity",
-          "Alphabetical order",
-          "File size",
-          "Word count"
+          "Seeing the same kind of thing again and again",
+          "A bubble-shaped button",
+          "A video about soap",
+          "A type of virus"
         ],
         "correct_index": 0
+      },
+      {
+        "question": "Which of these is a hidden AI helper?",
+        "options": [
+          "A light switch",
+          "A paper map",
+          "A spam filter moving junk emails",
+          "A wind-up clock"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Your map app didn't know about a sudden road closure. What does this show?",
+        "options": [
+          "Maps are useless",
+          "Predictions can miss surprises the AI doesn't know about",
+          "Roads never close",
+          "The map was guessing randomly"
+        ],
+        "correct_index": 1
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Retrieval-Augmented Generation Explained",
-      "content_md": "# Retrieval-Augmented Generation (RAG)\n\nLLMs are powerful but limited: they hallucinate facts, can't access private data, and their knowledge has a cutoff date. RAG solves all three.\n\n## The Core Idea\n\nInstead of asking an LLM to recall facts from its training data, **retrieve** relevant documents first, then **generate** an answer grounded in those documents.\n\n```\nUser Question\n     │\n     ▼\n┌─────────────┐     ┌──────────────────┐\n│  Retriever   │────▶│  Vector Database  │\n│  (Embedding) │     │  (Your Documents) │\n└──────┬──────┘     └──────────────────┘\n       │ Top-K relevant chunks\n       ▼\n┌─────────────┐\n│  Generator   │  Prompt = Question + Retrieved Context\n│  (LLM)       │\n└──────┬──────┘\n       │\n       ▼\n  Grounded Answer\n```\n\n## Why RAG Beats Fine-Tuning\n\n| Approach | Cost | Data Freshness | Accuracy | Effort |\n|----------|------|---------------|----------|--------|\n| Prompt only | Free | Stale | Low (hallucinations) | None |\n| Fine-tuning | $$$ | Frozen at training | Medium | High |\n| **RAG** | $ | **Always current** | **High** | Medium |\n\n## The RAG Pipeline\n\n### Step 1: Document Ingestion\n```python\ndocuments = [\n    \"FlyBeta offers three learning tracks: Cloud Computing, AI/ML, and Data Science.\",\n    \"Each track has 7 levels with 4 lessons per level.\",\n    \"The XP reward system ranges from 10-25 XP per lesson.\",\n    \"Code Drishti uses Gemini to review user code for bugs and improvements.\",\n]\n```\n\n### Step 2: Chunking\nSplit documents into smaller, semantically meaningful pieces:\n\n```python\nfrom langchain.text_splitter import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter(\n    chunk_size=500,       # characters per chunk\n    chunk_overlap=50,     # overlap for context continuity\n    separators=['\\n\\n', '\\n', '. ', ' '],\n)\n\nchunks = splitter.split_text(long_document)\n```\n\n### Step 3: Embedding\nConvert chunks to vectors:\n\n```python\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\nembeddings = model.encode(chunks)  # Shape: (num_chunks, 384)\n```\n\n### Step 4: Store in Vector DB\n### Step 5: Query (covered in next lessons)\n\n## Chunking Strategies\n\n| Strategy | Best For | Chunk Size |\n|----------|---------|------------|\n| Fixed size | General purpose | 200-500 chars |\n| Sentence-based | Precise retrieval | 1-3 sentences |\n| Paragraph-based | Coherent context | Natural paragraphs |\n| Recursive | Mixed content | Adaptive |\n| Semantic | High quality | Model-determined |",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "How a Voice Helper Works",
+      "content_md": "# How a Voice Helper Works 🗣️\n\n<buddy mood=\"happy\">\"Hey, what's the weather?\" When you ask a voice helper a question, several AIs work together in a few seconds!</buddy>\n\nHere's what happens:\n\n1. 👂 **Wake word**: the device listens only for its special name, like a nickname\n2. 📝 **Speech to text**: an AI turns your voice into written words\n3. 🧠 **Understanding**: another AI works out what you want (the weather!)\n4. 🔎 **Finding the answer**: it looks up today's forecast\n5. 🔊 **Text to speech**: an AI turns the answer back into a voice\n\n<!-- step -->\n\n## Put the helper in order 🔁\n\n<sortit prompt=\"Put the voice helper's steps in order.\" items=\"Hear the wake word|Turn your voice into text|Work out what you want|Find the answer|Speak the answer out loud\" hint=\"It has to hear you before it can understand you.\" explain=\"Wake word, speech to text, understanding, answer, text to speech. Several AIs in a row!\"></sortit>\n\n<flipcard front=\"🤔 Why does a voice helper sometimes mishear you?\" back=\"Speech to text is a prediction. Noise, accents, mumbling or unusual words can lead to a wrong guess, just like any AI.\"></flipcard>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"LVV_93mBfSU\"></watch>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"Which step turns your spoken words into written words?\" options=\"Wake word|Text to speech|Speech to text|Finding the answer\" answer=\"2\" explain=\"Speech to text listens to the sound and predicts which words you said.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Embeddings & Vector Databases",
-      "content_md": "# Embeddings & Vector Databases\n\nVector databases are purpose-built to store, index, and search high-dimensional embedding vectors at scale.\n\n## What Are Embeddings?\n\nEmbeddings map text (or images, audio) into a dense vector space where **similar content is geometrically close**.\n\n```python\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer('all-MiniLM-L6-v2')\n\nsentences = [\n    'How do I deploy to Kubernetes?',\n    'What is K8s deployment?',          # semantically similar\n    'Best pizza recipe in New York',     # unrelated\n]\n\nembeddings = model.encode(sentences)\n\n# Cosine similarity\nfrom sklearn.metrics.pairwise import cosine_similarity\nsims = cosine_similarity(embeddings)\n\nprint(f'K8s queries similarity: {sims[0][1]:.3f}')  # ~0.85 (high!)\nprint(f'K8s vs pizza similarity: {sims[0][2]:.3f}')  # ~0.12 (low)\n```\n\n## Popular Embedding Models\n\n| Model | Dimensions | Speed | Quality |\n|-------|-----------|-------|--------|\n| all-MiniLM-L6-v2 | 384 | Very fast | Good |\n| text-embedding-3-small (OpenAI) | 1536 | Fast (API) | Very good |\n| text-embedding-004 (Google) | 768 | Fast (API) | Very good |\n| BGE-large | 1024 | Medium | Excellent |\n\n## Vector Database Options\n\n| Database | Type | Best For |\n|----------|------|----------|\n| **ChromaDB** | Embedded | Prototyping, small datasets |\n| **Pinecone** | Managed SaaS | Production, zero-ops |\n| **Weaviate** | Self-hosted/Cloud | Hybrid search |\n| **Qdrant** | Self-hosted/Cloud | Performance-critical |\n| **pgvector** | PostgreSQL extension | Existing Postgres users |\n\n## ChromaDB Example\n\n```python\nimport chromadb\n\nclient = chromadb.Client()\ncollection = client.create_collection('flybeta_docs')\n\n# Add documents (ChromaDB handles embedding automatically)\ncollection.add(\n    documents=[\n        'Kubernetes uses Pods as the smallest deployable unit.',\n        'Docker containers package applications with dependencies.',\n        'Terraform provisions infrastructure using declarative config.',\n    ],\n    ids=['doc1', 'doc2', 'doc3'],\n    metadatas=[\n        {'topic': 'k8s', 'level': 5},\n        {'topic': 'docker', 'level': 4},\n        {'topic': 'terraform', 'level': 7},\n    ]\n)\n\n# Query\nresults = collection.query(\n    query_texts=['How do containers work?'],\n    n_results=2,\n)\n\nprint(results['documents'][0])\n# ['Docker containers package applications with dependencies.',\n#  'Kubernetes uses Pods as the smallest deployable unit.']\n```\n\n## Pinecone Example\n\n```python\nfrom pinecone import Pinecone, ServerlessSpec\n\npc = Pinecone(api_key='YOUR_KEY')\n\n# Create index\npc.create_index(\n    name='flybeta',\n    dimension=384,\n    metric='cosine',\n    spec=ServerlessSpec(cloud='aws', region='us-east-1'),\n)\n\nindex = pc.Index('flybeta')\n\n# Upsert vectors\nindex.upsert(vectors=[\n    ('doc1', embedding1.tolist(), {'text': 'K8s uses Pods...'}),\n    ('doc2', embedding2.tolist(), {'text': 'Docker packages...'}),\n])\n\n# Query\nresults = index.query(vector=query_embedding.tolist(), top_k=3, include_metadata=True)\n```\n\n## Similarity Metrics\n\n| Metric | Range | Best For |\n|--------|-------|----------|\n| Cosine | -1 to 1 | Text similarity (most common) |\n| Euclidean (L2) | 0 to ∞ | Spatial distance |\n| Dot Product | -∞ to ∞ | When magnitude matters |",
+      "title": "Why You See What You See",
+      "content_md": "# Why You See What You See 🎬\n\n<buddy mood=\"think\">Ever noticed that your video app seems to know what you like? That's a **recommendation AI**, and it's learning from you!</buddy>\n\nA recommendation AI learns from clues like:\n\n- ▶️ What you **watch** all the way through\n- ⏭️ What you **skip**\n- 👍 What you **like** or share\n- 👯 What **people similar to you** enjoyed\n\nThen it predicts: *you'll probably like this next!*\n\n<!-- step -->\n\n## Clues the AI uses 🧩\n\n<sortbins prompt=\"Does each action tell the AI you like something, or that you don't?\" bins=\"Probably likes it 👍|Probably doesn't 👎\" items=\"Watching a video to the end::0|Skipping a song after 3 seconds::1|Sharing a video with a friend::0|Tapping not interested::1|Watching three videos by the same creator::0|Scrolling past without stopping::1\" explain=\"Every tap, skip and watch is a clue. The AI uses them all to guess what to show you next.\"></sortbins>\n\n<!-- step -->\n\n## The bubble problem 🫧\n\nIf the AI only shows you more of what you already watch, you might end up in a **bubble**, seeing the same kind of thing again and again and missing out on new ideas.\n\n<buddy mood=\"oops\">You're in charge, not the AI! Search for new topics, try different things, and take breaks. The app is designed to keep you watching.</buddy>\n\n<quickcheck question=\"How can you get out of a recommendation bubble?\" options=\"Only watch what the app suggests|Search for new topics and try different kinds of videos|Watch the same video again|Turn the volume up\" answer=\"1\" explain=\"Choosing new things yourself gives the AI new clues, and gives you new ideas too!\"></quickcheck>",
       "xp_reward": 20,
-      "coins_reward": 5,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Building a Complete RAG Pipeline",
-      "content_md": "# Building a Complete RAG Pipeline\n\nPut it all together: ingest documents, embed and store them, retrieve relevant chunks, and generate grounded answers.\n\n## End-to-End Architecture\n\n```\nPDF/Docs → Chunk → Embed → Store in Vector DB\n                                    │\nUser Query → Embed → Search ────────┘\n                        │\n                  Top-K Chunks\n                        │\n              Construct Prompt\n                        │\n                 LLM Generates Answer\n                        │\n                  Return to User\n```\n\n## Full Implementation\n\n```python\nimport chromadb\nfrom sentence_transformers import SentenceTransformer\nimport google.generativeai as genai\n\n# Initialize components\nembedder = SentenceTransformer('all-MiniLM-L6-v2')\nchroma = chromadb.Client()\ncollection = chroma.create_collection('knowledge_base')\ngenai.configure(api_key='YOUR_API_KEY')\n\n# Step 1: Ingest documents\ndef ingest(documents: list[dict]):\n    for doc in documents:\n        chunks = chunk_text(doc['content'], chunk_size=500)\n        for i, chunk in enumerate(chunks):\n            collection.add(\n                documents=[chunk],\n                ids=[f\"{doc['id']}_chunk_{i}\"],\n                metadatas=[{'source': doc['source'], 'title': doc['title']}],\n            )\n\n# Step 2: Retrieve relevant chunks\ndef retrieve(query: str, top_k: int = 5) -> list[str]:\n    results = collection.query(\n        query_texts=[query],\n        n_results=top_k,\n    )\n    return results['documents'][0]\n\n# Step 3: Generate answer with context\ndef generate(query: str, context_chunks: list[str]) -> str:\n    context = '\\n\\n---\\n\\n'.join(context_chunks)\n    \n    prompt = f\"\"\"Answer the question based ONLY on the provided context.\nIf the answer isn't in the context, say \"I don't have enough information.\"\n\nContext:\n{context}\n\nQuestion: {query}\n\nAnswer:\"\"\"\n    \n    model = genai.GenerativeModel('gemini-2.0-flash')\n    response = model.generate_content(prompt)\n    return response.text\n\n# Step 4: RAG pipeline\ndef ask(query: str) -> str:\n    chunks = retrieve(query, top_k=5)\n    answer = generate(query, chunks)\n    return answer\n```\n\n## Advanced Techniques\n\n### Hybrid Search\n\nCombine vector search (semantic) with keyword search (exact match):\n\n```python\n# Weaviate hybrid search\nresults = client.query.get('Document', ['text']) \\\n    .with_hybrid(query='Kubernetes deployment', alpha=0.5) \\\n    .with_limit(5) \\\n    .do()\n```\n\n### Reranking\n\nRetrieve more candidates, then rerank with a cross-encoder:\n\n```python\nfrom sentence_transformers import CrossEncoder\n\nreranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')\n\n# Get 20 candidates\ncandidates = retrieve(query, top_k=20)\n\n# Rerank to find best 5\nscores = reranker.predict([(query, doc) for doc in candidates])\ntop_5 = [doc for _, doc in sorted(zip(scores, candidates), reverse=True)[:5]]\n```\n\n## Common RAG Pitfalls\n\n| Problem | Solution |\n|---------|----------|\n| Chunks too small → missing context | Increase chunk size + overlap |\n| Chunks too large → diluted relevance | Decrease chunk size |\n| Wrong chunks retrieved | Better embeddings, hybrid search |\n| LLM ignores context | Stronger system prompt, few-shot examples |\n| Outdated answers | Re-index periodically |",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Hidden Helpers",
+      "content_md": "# Hidden Helpers 🕵️\n\n<buddy mood=\"wow\">Some AI helpers are hiding in plain sight. You use them without even noticing!</buddy>\n\n- 🗺️ **Maps** predict traffic and find the fastest route\n- ✉️ **Spam filters** guess which emails are junk\n- 🏦 **Banks** spot card payments that look unusual, in case they're stolen\n- ⌨️ **Autocorrect** guesses the word you meant to type\n- 🖼️ **Photo apps** group pictures by who or what is in them\n\n<!-- step -->\n\n## Match the helper 🧩\n\n<sortbins prompt=\"What does each hidden helper mainly learn from?\" bins=\"Traffic and travel 🗺️|Messages and words ✉️|Pictures 🖼️\" items=\"Finding the fastest way to school::0|Moving junk emails to spam::1|Grouping photos of your dog::2|Guessing when the bus will arrive::0|Fixing a typo as you type::1|Finding faces in a group photo::2\" explain=\"Each helper learns from a different kind of data, but they all find patterns and make predictions.\"></sortbins>\n\n<!-- step -->\n\n## Helpers can be wrong too 🤷\n\n<quickcheck question=\"Your map app says a route takes 10 minutes, but there's a surprise road closure. What happened?\" options=\"The map is broken forever|The AI predicted from patterns, but something new happened that it didn't know about|Maps never use AI|Roads can't close\" answer=\"1\" explain=\"Predictions are based on what the AI knows. Surprises can still catch it out.\"></quickcheck>\n\n<pickword sentence=\"A helper that suggests what to watch next is a ___ AI.\" options=\"recommendation|refrigerator|rainbow\" answer=\"0\"></pickword>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: Chat With Your Documents",
-      "content_md": "# Hands-On: Chat With Your Documents\n\nBuild a conversational RAG chatbot that can answer questions about any PDF document.\n\n## Install Dependencies\n\n```bash\npip install chromadb sentence-transformers PyPDF2 google-generativeai\n```\n\n## PDF Loader\n\n```python\nfrom PyPDF2 import PdfReader\n\ndef load_pdf(path: str) -> str:\n    reader = PdfReader(path)\n    text = ''\n    for page in reader.pages:\n        text += page.extract_text() + '\\n'\n    return text\n\ndef chunk_text(text: str, chunk_size=500, overlap=50) -> list[str]:\n    chunks = []\n    start = 0\n    while start < len(text):\n        end = start + chunk_size\n        chunk = text[start:end]\n        if chunk.strip():\n            chunks.append(chunk.strip())\n        start = end - overlap\n    return chunks\n```\n\n## Full Chatbot\n\n```python\nimport chromadb\nfrom sentence_transformers import SentenceTransformer\nimport google.generativeai as genai\n\nclass DocumentChatbot:\n    def __init__(self, api_key: str):\n        self.embedder = SentenceTransformer('all-MiniLM-L6-v2')\n        self.chroma = chromadb.Client()\n        self.collection = self.chroma.create_collection('docs')\n        genai.configure(api_key=api_key)\n        self.model = genai.GenerativeModel('gemini-2.0-flash')\n        self.history = []\n    \n    def ingest_pdf(self, path: str):\n        print(f'Loading {path}...')\n        text = load_pdf(path)\n        chunks = chunk_text(text)\n        \n        self.collection.add(\n            documents=chunks,\n            ids=[f'chunk_{i}' for i in range(len(chunks))],\n        )\n        print(f'Indexed {len(chunks)} chunks.')\n    \n    def ask(self, question: str) -> str:\n        # Retrieve\n        results = self.collection.query(\n            query_texts=[question],\n            n_results=5,\n        )\n        context = '\\n\\n'.join(results['documents'][0])\n        \n        # Build prompt with conversation history\n        history_text = '\\n'.join([\n            f\"User: {h['q']}\\nAssistant: {h['a']}\" \n            for h in self.history[-3:]  # last 3 exchanges\n        ])\n        \n        prompt = f\"\"\"You are a helpful assistant. Answer based on the context provided.\n\nPrevious conversation:\n{history_text}\n\nContext from documents:\n{context}\n\nUser question: {question}\n\nAnswer:\"\"\"\n        \n        response = self.model.generate_content(prompt)\n        answer = response.text\n        \n        self.history.append({'q': question, 'a': answer})\n        return answer\n\n# Usage\nbot = DocumentChatbot(api_key='YOUR_KEY')\nbot.ingest_pdf('kubernetes_guide.pdf')\n\nprint(bot.ask('What is a Pod?'))\nprint(bot.ask('How do I scale one?'))  # uses conversation history\n```\n\n## Evaluation Metrics\n\n| Metric | Measures |\n|--------|----------|\n| **Faithfulness** | Is the answer supported by retrieved context? |\n| **Relevance** | Are retrieved chunks relevant to the question? |\n| **Answer correctness** | Is the answer factually correct? |\n\n## Challenge\n\nAdd source citations to each answer. When the bot responds, include which chunk(s) the answer came from, so users can verify the information.",
-      "xp_reward": 25,
-      "coins_reward": 10,
+      "title": "Bonus Mission: AI Helper Hunt!",
+      "content_md": "# ⭐ Bonus Mission: AI Helper Hunt!\n\n<buddy mood=\"happy\">Become an AI detective! How many AI helpers does your family use in one day?</buddy>\n\n<tryit title=\"Mission: Helper hunt\">For one day, keep a list of every time someone at home uses an AI helper: a voice helper, video suggestions, maps, autocorrect, face unlock, photo grouping and more. Next to each, write what it **predicts**. Example: *Maps predicted the drive would take 12 minutes.* How many did you find?</tryit>\n\n<!-- step -->\n\n## The recommendation experiment 🔬\n\n<tryit title=\"Mission: Teach the app something new\">With a grown-up's OK, search a video app for a topic you never watch, like origami or volcanoes, and watch two videos. The next day, check your suggestions. Did any new topics appear? You just changed the AI's clues!</tryit>\n\n<quickcheck question=\"Why might new topics appear in your suggestions after the experiment?\" options=\"The app got bored|You gave the recommendation AI new clues about what you might like|Someone else used your account|Videos change by themselves\" answer=\"1\" explain=\"The AI updated its predictions from your new clues.\"></quickcheck>\n\n<!-- step -->\n\n## Level 6 almost done! 🏁\n\n<pickword sentence=\"Voice helpers turn your speech into ___ before working out what you want.\" options=\"text|pizza|music\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! Get 3 out of 5 to unlock Level 7, where **you** train your own AI! 🛠️</buddy>",
+      "xp_reward": 30,
+      "coins_reward": 15,
       "is_mandatory": false
     }
   ]

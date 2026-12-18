@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { reviewCode } from '../services/api';
+import { reviewCode, aiErrorMessage } from '../services/api';
 import LabsSubNav from '../components/layout/LabsSubNav';
 
 const LANGUAGES = ['Python', 'JavaScript', 'SQL', 'Go'];
@@ -35,7 +35,7 @@ export default function CodeReviewerPage() {
       const data = await reviewCode(code.trim(), language.toLowerCase());
       setFindings(data.findings);
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong. Please try again.');
+      setError(aiErrorMessage(err));
     } finally {
       setLoading(false);
     }

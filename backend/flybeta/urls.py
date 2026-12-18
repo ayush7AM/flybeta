@@ -19,14 +19,21 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+import os
+
+# Admin lives at an unguessable path in production (set ADMIN_URL, e.g. "control-7f3a/")
+ADMIN_URL = os.environ.get('ADMIN_URL', 'admin/')
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path(ADMIN_URL, admin.site.urls),
     path('api/v1/', include('api.urls')),
     path('api/v1/auth/', include('accounts.urls')),
-    # DRF browsable API login (optional, handy for dev)
-    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ]
 
-# Serve uploaded media files in development
 if settings.DEBUG:
+    urlpatterns += [
+        # DRF browsable API login, for local development only
+        path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    ]
+    # Serve uploaded media files in development
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

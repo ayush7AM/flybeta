@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api';
+import api, { submitCapstone } from '../../services/api';
 import Confetti from 'react-confetti';
 import { useWindowSize } from 'react-use';
 import { Loader2, CheckCircle, XCircle, Lock } from 'lucide-react';
@@ -43,12 +43,12 @@ export default function CapstoneEvaluator({ preselectedDomain = '' }) {
     setResult(null);
 
     try {
-      const res = await api.post('capstone/', {
+      const data = await submitCapstone({
         domain: domainId,
         github_url: githubUrl
       });
-      setResult(res.data);
-      if (res.data.user) updateUser(res.data.user);
+      setResult(data);
+      if (data.user) updateUser(data.user);
     } catch (err) {
       setError(err.response?.data?.error || err.message || 'Something went wrong');
     } finally {

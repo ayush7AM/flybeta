@@ -17,11 +17,11 @@ FlyBeta is a gamified learning platform (AI & ML, Cloud Computing, Data Science)
 | Gamification (XP, coins, ranks, streaks + coin-paid restore, activity heatmap) | ✅ Working |
 | Onboarding tutorial (multi-page guided tour) | ✅ Working |
 | Mobile / responsive UI, dark mode, 5 themes | ✅ Working |
-| AI features (Oracle, Labs, Synapse, capstone grading) | ⚠️ Code done, **needs `GEMINI_API_KEY`** — not tested end-to-end with a real key |
-| Security hardening | ❌ Not production-ready — see [§11](#11-remaining-work-prioritised) |
-| Deployment (Docker, CI, hosting) | ❌ Not started |
+| AI features (Oracle, Labs, Synapse, capstone grading) | ⚠️ Code done, **needs a valid `GEMINI_API_KEY`** (the local key was rejected in Dec 2026) — not tested end-to-end |
+| Security hardening | ✅ P0 list done (Dec 2026) — see [§11](#11-remaining-work-prioritised) |
+| Deployment | ✅ Config ready: Render (API) + Vercel (frontend) + Neon/Supabase Postgres + S3-compatible avatars; CI in GitHub Actions. Not deployed yet. |
 
-**If you only do one thing next:** work through [§11 → P0](#p0--must-fix-before-any-public-launch).
+**If you only do one thing next:** get a valid Gemini key, then deploy (README → Deployment).
 
 ---
 
@@ -136,8 +136,11 @@ flybeta-master/
 ### Activity heatmap
 One `DailyActivity` row per user per active day (lessons, quizzes, capstones, XP). The Dashboard shows a GitHub-style year view. Activity before 13 Oct 2026 was never recorded, so older history is empty.
 
-### Capstone & certificates
-`POST /capstone/` fetches the repo (whole tree, skipping `node_modules`/venvs/lock files; max 40 files, 100 KB each, 200K chars total; notebooks reduced to cell sources), grades it with Gemini, and stores the result. GitHub/Gemini outages return 502 and are **not** recorded as a failing grade. Rate limit: **10 submissions/hour/user**. A pass creates a certificate (UUID) viewable publicly at `/certificate/<uuid>` — printable / save-as-PDF.
+### Kids' Level 10: guided projects (Oct 2026)
+All three tracks now target ages 10–13. Level 10 is a guided project: the learner picks one of four projects, names it and answers four questions (`frontend/src/components/capstone/projects.js`, mirrored server-side in `backend/learn/capstone_projects.py` — keep them in step). `POST /capstone/` with `{domain, project_choice, project_title, answers}` validates the answers (40–800 chars each), then Beta reviews them via `review_project()` in `learn/services/ai_evaluator.py` and replies with **2 stars and a wish**. A genuine attempt passes and completes the track (same reward and certificate as before); empty or off-topic answers get a kind `needs_more` message. AI outages return 502 and are never a failing grade. The GitHub capstone below still works for any track without a guided project.
+
+### Capstone & certificates (GitHub)
+`POST /capstone/` with `github_url` fetches the repo (whole tree, skipping `node_modules`/venvs/lock files; max 40 files, 100 KB each, 200K chars total; notebooks reduced to cell sources), grades it with Gemini, and stores the result. GitHub/Gemini outages return 502 and are **not** recorded as a failing grade. Rate limit: **10 submissions/hour/user**. A pass creates a certificate (UUID) viewable publicly at `/certificate/<uuid>` — printable / save-as-PDF.
 
 ### Onboarding tour
 On sign-up, a 20-step guided tour (driver.js) walks through Tracks → a roadmap → a lesson → Labs → Vision → Dashboard, explaining every feature and how to clear levels. Progress is kept in `localStorage` (`flybeta_tour_page`) so it survives navigation. Replay from the Dashboard header or the account menu. Steps live in `frontend/src/components/tour/tour.js`; elements are targeted by `id="tour-…"`.
@@ -174,7 +177,7 @@ On sign-up, a 20-step guided tour (driver.js) walks through Tracks → a roadmap
 | `/track/:name` | TrackRoadmapPage | Level cards with ✓ completion ticks; accepts `location.state.focusLevel` |
 | `/track/:name/level/:num/lesson/:order` | LessonRunnerPage | Markdown lessons, boss quiz on the last lesson, capstone on Level 10 |
 | `/labs/architect`, `/labs/reviewer` | Blueprint Lab, Code Drishti | AI tools |
-| `/vision`, `/vision/video/:id` | Vision | **Channel feed is mock data** (`data/mockVideos.js`) |
+| `/vision`, `/vision/video/:id` | Vision | Library of 25 approved videos, one per level (`data/videos.js`), unlocked with the level; Synapse quizzes only these |
 | `/dashboard` | DashboardPage | Profile tiles, streak restore, rank progress, heatmap, track progress, themes |
 | `/certificate/:id` | CertificatePage | Public, printable |
 | `/reset-password/:uid/:token` | ResetPasswordConfirmPage | |
@@ -192,7 +195,9 @@ Key shared pieces: `components/layout/Navbar.jsx` (streak button, display menu, 
   - Rows are **updated in place** (matched by track slug, level number, lesson order), so user progress survives reloads.
   - Lessons/levels removed from the files are deleted; a missing track folder is **unpublished**, not deleted.
   - All-or-nothing: if any file fails, nothing is written. An empty content folder is refused.
-- Lessons support Markdown plus `<flipcard front="…" back="…"></flipcard>`.
+- Lessons support Markdown plus interactive tags: `<flipcard>`, `<buddy>` (Beta the robot), `<quickcheck>`, `<pickword>`, `<sortit>`, `<sortbins>` and `<tryit>` (see `components/ui/MarkdownRenderer.jsx`). Split a lesson into steps with `<!-- step -->`; activities on a step must be solved before Next unlocks.
+- `<watch id="VIDEO_ID"></watch>` adds an optional video; the id must be in `frontend/src/data/videos.js` for that track and level. The server only lets Synapse quiz videos that appear in a published lesson this way.
+- Run `python content/validate_content.py` before loading: it checks every tag, answer index and quiz. Markdown tables don't render (no `remark-gfm`), so use lists or a code block instead.
 - **Current content:** every level has 3 mandatory lessons + 1 bonus (Level 1 has 4 + 1; Level 10 has 3 capstone lessons). Levels 1–9 each have a 5-question boss quiz. Level 10's `quiz_data` exists but is unused (the capstone replaces it).
 - Keep the `domain` block **identical across all 10 files of a track** — the loader applies whichever file it reads last.
 
@@ -253,6 +258,16 @@ Everything below is merged into `master`.
 
 ## 11. Remaining Work (prioritised)
 
+> **Dec 2026 update.** Done: all of P0 (secret key from env, avatars untracked, AI endpoints login-only with per-user
+> throttles and input caps, production `SECURE_*` settings, real-image avatar check, reset link from `FRONTEND_URL`
+> and no account enumeration, Django password rules, logout revokes tokens, name length check, `create_dev_user`
+> refuses to run with DEBUG off, admin path from `ADMIN_URL`, browsable API off in production); P1 #9 (CI),
+> #10 (gunicorn, whitenoise, complete `.env.example`), #11 (optional S3 storage), #12 (`VITE_API_URL`);
+> P2 #15 (background capstone grading), #17 (Playwright end-to-end test: sign up → finish a lesson), #19 (README).
+> Still open: removing the old avatars and secret key from **git history** (needs a history rewrite and force-push),
+> #13 (Redis/Sentry/SMTP in production), #14 (real Gemini test), #18, #20, #21, #22, and the themes that use
+> other companies' characters.
+
 ### P0 — must fix before any public launch
 | # | Task | Where |
 |---|------|-------|
@@ -279,7 +294,7 @@ Everything below is merged into `master`.
 | # | Task |
 |---|------|
 | 15 | Run capstone grading as a background job (currently synchronous, 5–30 s inside the request). |
-| 16 | Vision channel feed is mock data; at least one video is unavailable. |
+| 16 | ~~Vision channel feed is mock data~~ Done (Oct 2026): 25 checked kid-friendly videos in `data/videos.js`, shown in lessons via `<watch id>`. Data Levels 6 and 8 still have no video. |
 | 17 | Frontend tests (none) — at least an end-to-end test of signup → tour → clear a level. |
 | 18 | CSS layering refactor (Gotcha #1). |
 | 19 | Update `README.md`, `CONTEXT.md` and `WALKTHROUGH.md` (outdated claims, e.g. "logout blacklist"). |

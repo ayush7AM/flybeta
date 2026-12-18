@@ -1,18 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getDomain, getCachedDomain, completeLesson } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import MarkdownRenderer from '../components/ui/MarkdownRenderer';
+import LessonSteps, { splitSteps } from '../components/lesson/LessonSteps';
 import LevelBossQuiz from '../components/interactive/LevelBossQuiz';
 import CapstoneEvaluator from '../components/interactive/CapstoneEvaluator';
+import ProjectCapstone from '../components/capstone/ProjectCapstone';
+import { CAPSTONE_PROJECTS } from '../components/capstone/projects';
 import AuthModal from '../components/auth/AuthModal';
 import { Lock } from 'lucide-react';
 
 const TRACK_META = {
-  'data-science': { accent: '#059669' },
-  'ai-ml': { accent: '#6D28D9' },
+  'data': { accent: '#059669' },
+  'ai': { accent: '#6D28D9' },
   'cloud': { accent: '#2563EB' },
 };
+
+const ACTIVITY_TAG = /<(quickcheck|pickword|sortit|sortbins)\b/gi;
+
+/** Rough reading time for a 10–13-year-old (~120 words/min) plus ~1 min per activity. */
+function lessonStats(markdown = '') {
+  const text = markdown.replace(/<[^>]+>/g, ' ');
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const activities = (markdown.match(ACTIVITY_TAG) || []).length;
+  return {
+    minutes: Math.max(2, Math.round(words / 120 + activities)),
+    steps: splitSteps(markdown).length,
+    activities,
+  };
+}
 
 const DEFAULT_META = { accent: '#E52E2E' };
 
@@ -27,6 +43,12 @@ export default function LessonRunnerPage() {
   const [completing, setCompleting] = useState(false);
   const [reward, setReward] = useState(null); // { xp, coins } flash
   const [showLessonList, setShowLessonList] = useState(false); // phones only — always shown on lg
+  // Which lesson the learner has reached the last step of (keyed, so it resets per lesson)
+  const lessonKey = `${name}/${num}/${order}`;
+  const [reachedEndFor, setReachedEndFor] = useState(null);
+  const reachedEnd = reachedEndFor === lessonKey;
+  const handleReachEnd = useCallback(() => setReachedEndFor(lessonKey), [lessonKey]);
+  const bossRef = useRef(null);
 
   // Auth gate state
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -51,14 +73,15 @@ export default function LessonRunnerPage() {
         if (!cached) setError(err.message);
       })
       .finally(() => setLoading(false));
-  }, [name, cached]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `cached` is a new object after every fetch; depending on it re-fetched in a loop
+  }, [name]);
 
   // Clear reward flash on lesson change
   useEffect(() => {
     setReward(null);
     setCompleting(false);
     setShowLessonList(false);
-  }, [order]);
+  }, [order, num, name]);
 
   if (loading) {
     return (
@@ -152,6 +175,9 @@ export default function LessonRunnerPage() {
     );
   }
 
+  const completedIds = new Set(user?.completed_lesson_ids || []);
+  const stats = lessonStats(currentLesson.content_md);
+
   // Navigation helpers
   const currentIndex = allLessons.findIndex(l => l.order === lessonOrder);
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
@@ -159,6 +185,9 @@ export default function LessonRunnerPage() {
 
   // Finishing this level's last lesson returns to the roadmap, focused on the next level
   const nextLevel = domain.levels?.find(l => l.number === levelNum + 1);
+
+  // The level's last lesson ends in the capstone (Level 10) or the Boss Quiz instead of a Complete button
+  const hasBossOrCapstone = !nextLesson && (levelNum === 10 || (currentLevel.quiz_data?.length > 0));
 
   // Handle lesson completion
   const handleComplete = async () => {
@@ -332,6 +361,7 @@ export default function LessonRunnerPage() {
             <ul className={`list-none p-0 m-0 ${showLessonList ? '' : 'hidden lg:block'}`}>
               {allLessons.map((lesson) => {
                 const isActive = lesson.order === lessonOrder;
+                const isDone = completedIds.has(lesson.id);
                 return (
                   <li key={lesson.id}>
                     <Link
@@ -347,13 +377,15 @@ export default function LessonRunnerPage() {
                         className="w-5 h-5 flex items-center justify-center border text-xs shrink-0"
                         style={{
                           borderColor: isActive ? '#fff' : 'var(--color-ink)',
-                          background: isActive ? meta.accent : 'transparent',
-                          color: isActive ? '#fff' : 'var(--color-ink)',
+                          background: isActive ? meta.accent : isDone ? '#059669' : 'transparent',
+                          color: isActive || isDone ? '#fff' : 'var(--color-ink)',
                         }}
+                        aria-label={isDone ? 'Completed' : undefined}
                       >
-                        {lesson.order}
+                        {isDone && !isActive ? '✓' : lesson.order}
                       </span>
                       <span className="truncate">{lesson.title}</span>
+                      {!lesson.is_mandatory && <span className="ml-auto shrink-0" title="Bonus lesson">⭐</span>}
                     </Link>
                   </li>
                 );
@@ -378,61 +410,82 @@ export default function LessonRunnerPage() {
               </span>
             </div>
             <h1 className="heading-lg m-0">{currentLesson.title}</h1>
+            <p className="label-mono text-muted m-0 mt-3">
+              ⏱ ~{stats.minutes} min
+              {stats.steps > 1 && <> · 👣 {stats.steps} steps</>}
+              {stats.activities > 0 && <> · 🎮 {stats.activities} activities</>}
+            </p>
           </div>
 
-          {/* Markdown Content */}
-          <div id="tour-lesson-content" className="brutalist-card p-4 md:p-8">
-            <MarkdownRenderer content={currentLesson.content_md} />
-          </div>
-
-          {/* Boss Quiz or Capstone */}
-          {!nextLesson && (
-            <div className="mt-16 overflow-visible pb-12">
-              {levelNum === 10 ? (
-                <CapstoneEvaluator preselectedDomain={domain?.id} />
+          {/* Lesson content, one step at a time */}
+          <div id="tour-lesson-content" className="brutalist-card lesson-body p-4 md:p-8">
+            <LessonSteps
+              key={currentLesson.id}
+              content={currentLesson.content_md}
+              accent={meta.accent}
+              onReachEnd={handleReachEnd}
+              finish={hasBossOrCapstone ? (
+                <button
+                  id="tour-complete-btn"
+                  type="button"
+                  onClick={() => bossRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  className="brutalist-btn brutalist-btn-primary"
+                  style={{ fontSize: 16 }}
+                >
+                  {levelNum === 10 ? '🚀 To the project form ↓' : '👾 Face the Boss Quiz ↓'}
+                </button>
               ) : (
-                <LevelBossQuiz 
-                  quizData={currentLevel.quiz_data || []} 
-                  levelId={currentLevel.id} 
-                  onUnlock={handleComplete} 
+                <button
+                  id="tour-complete-btn"
+                  type="button"
+                  onClick={handleComplete}
+                  disabled={completing}
+                  className={`brutalist-btn brutalist-btn-primary ${completing ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  style={{ fontSize: 16 }}
+                >
+                  {completing ? 'Saving...' : nextLesson ? '🎉 Finish lesson →' : '🏁 Finish level →'}
+                </button>
+              )}
+            />
+          </div>
+
+          {/* Boss Quiz or Capstone — appears once the last lesson has been worked through */}
+          {hasBossOrCapstone && reachedEnd && (
+            <div ref={bossRef} className="mt-16 overflow-visible pb-12" style={{ scrollMarginTop: 96 }}>
+              {levelNum === 10 ? (
+                CAPSTONE_PROJECTS[name]
+                  ? <ProjectCapstone track={name} domainId={domain?.id} />
+                  : <CapstoneEvaluator preselectedDomain={domain?.id} />
+              ) : (
+                <LevelBossQuiz
+                  quizData={currentLevel.quiz_data || []}
+                  levelId={currentLevel.id}
+                  onUnlock={handleComplete}
                 />
               )}
             </div>
           )}
 
-          {/* Navigation Buttons */}
-          <div className="flex items-center justify-between mt-6 gap-4">
+          {/* Lesson-to-lesson navigation */}
+          <div className="flex items-center justify-between mt-6 gap-4 flex-wrap">
             {prevLesson ? (
               <button
                 onClick={() => navigate(`/track/${name}/level/${levelNum}/lesson/${prevLesson.order}`)}
                 className="brutalist-btn bg-surface text-ink"
               >
-                ← Previous
+                ← Previous lesson
               </button>
             ) : (
               <Link to={`/track/${name}`} className="brutalist-btn bg-surface text-ink no-underline">
                 ← Roadmap
               </Link>
             )}
-
-            {!(!nextLesson && (levelNum === 10 || currentLevel.quiz_data)) && (
+            {nextLesson && completedIds.has(currentLesson.id) && (
               <button
-                id="tour-complete-btn"
-                onClick={handleComplete}
-                disabled={completing}
-                className={`brutalist-btn brutalist-btn-primary ${completing ? 'opacity-60 cursor-not-allowed' : ''}`}
+                onClick={() => navigate(`/track/${name}/level/${levelNum}/lesson/${nextLesson.order}`)}
+                className="brutalist-btn bg-surface text-ink"
               >
-                {completing ? 'Saving...' : nextLesson ? (
-                  <>
-                    <span className="hidden sm:inline">Complete &amp; Continue →</span>
-                    <span className="sm:hidden">Complete →</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="hidden sm:inline">✓ Complete Level →</span>
-                    <span className="sm:hidden">✓ Finish Level</span>
-                  </>
-                )}
+                Next lesson →
               </button>
             )}
           </div>
