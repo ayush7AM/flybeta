@@ -7,56 +7,56 @@
   },
   "level": {
     "number": 3,
-    "title": "Computer Vision & CNNs",
-    "description": "Teach machines to see — understand how images become numbers, how convolutional filters extract features, and build image classification pipelines.",
+    "title": "Patterns & Predictions",
+    "description": "Learn how AI spots patterns, makes predictions, says how sure it is, and two simple ways it can guess: question trees and look-alikes.",
     "quiz_data": [
       {
-        "question": "How does a computer represent a colour image?",
+        "question": "What is a pattern?",
         "options": [
-          "As a single number",
-          "As a grid of pixels, each with red, green and blue channel values",
-          "As a sentence describing it",
-          "As a list of edges only"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What does a convolutional filter do?",
-        "options": [
-          "Slides across the image detecting local patterns such as edges and textures",
-          "Converts the image to text",
-          "Randomly deletes pixels",
-          "Sorts pixels by brightness"
+          "Something that repeats or follows a rule",
+          "A broken computer",
+          "A kind of password",
+          "A random mistake"
         ],
         "correct_index": 0
       },
       {
-        "question": "What is the main purpose of a pooling layer in a CNN?",
+        "question": "An AI says: Cat 92%, Dog 6%, Fox 2%. What does 92% tell you?",
         "options": [
-          "To add colour to grayscale images",
-          "To increase the image resolution",
-          "To shrink the feature maps while keeping the strongest signals",
-          "To label the training data"
+          "The photo is 92% cat-shaped",
+          "How sure the AI is about its answer",
+          "The AI is always right",
+          "The battery level"
         ],
-        "correct_index": 2
+        "correct_index": 1
       },
       {
-        "question": "What is transfer learning?",
+        "question": "Which AI asks a chain of yes/no questions to reach an answer?",
         "options": [
-          "Copying a dataset to another computer",
-          "Training a model from scratch on every task",
-          "Moving a model between programming languages",
-          "Starting from a model pre-trained on a large dataset and fine-tuning it for your task"
+          "A look-alike AI",
+          "A calculator",
+          "A spam folder",
+          "A decision tree"
         ],
         "correct_index": 3
       },
       {
-        "question": "Why use data augmentation (random flips, crops, rotations) when training an image model?",
+        "question": "A look-alike (nearest neighbours) AI guesses by...",
         "options": [
-          "To make the files smaller",
-          "To create varied training examples so the model generalises better and overfits less",
-          "To speed up inference",
-          "To remove the need for labels"
+          "Flipping a coin",
+          "Asking the user",
+          "Finding the examples most similar to the new one",
+          "Choosing the first answer"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Your spam filter wrongly hides a real message. What does this show?",
+        "options": [
+          "The filter is broken forever",
+          "AI predictions can be wrong, even good ones",
+          "Spam is good",
+          "Messages should never be checked"
         ],
         "correct_index": 1
       }
@@ -65,32 +65,32 @@
   "lessons": [
     {
       "order": 1,
-      "title": "Images as Pixel Arrays",
-      "content_md": "# Images as Pixel Arrays\n\nTo a computer, an image is just a **matrix of numbers**. Understanding this representation is the first step to computer vision.\n\n## Grayscale Images\n\nA grayscale image is a 2D array where each value represents brightness (0=black, 255=white):\n\n```python\nimport numpy as np\nfrom PIL import Image\nimport matplotlib.pyplot as plt\n\n# Load and inspect\nimg = Image.open('photo.jpg').convert('L')  # 'L' = grayscale\npixels = np.array(img)\n\nprint(f'Shape: {pixels.shape}')   # (height, width)\nprint(f'Dtype: {pixels.dtype}')   # uint8\nprint(f'Range: {pixels.min()} – {pixels.max()}')  # 0–255\n```\n\n## Color Images (RGB)\n\nColor images add a third dimension — 3 channels (Red, Green, Blue):\n\n```python\nimg_color = Image.open('photo.jpg')\npixels = np.array(img_color)\n\nprint(f'Shape: {pixels.shape}')   # (height, width, 3)\n# Example: pixels[100, 200] → [142, 87, 201] (R, G, B)\n```\n\n| Format | Shape | Example |\n|--------|-------|---------|\n| Grayscale | (H, W) | (224, 224) |\n| RGB | (H, W, 3) | (224, 224, 3) |\n| RGBA | (H, W, 4) | (224, 224, 4) |\n| Batch of RGB | (N, H, W, 3) | (32, 224, 224, 3) |\n\n## Basic Image Operations\n\n```python\n# Resize\nimg_resized = img.resize((224, 224))\n\n# Crop\nimg_cropped = img.crop((50, 50, 200, 200))  # (left, top, right, bottom)\n\n# Normalize pixel values to [0, 1]\npixels_normalized = pixels.astype(np.float32) / 255.0\n\n# Flip horizontally (data augmentation)\npixels_flipped = np.fliplr(pixels)\n```\n\n## Why 224×224?\n\nMost pre-trained CNN models (ResNet, VGG) expect 224×224 input. This became a standard after ImageNet. Always resize your images to match the model's expected input.\n\n## Preprocessing for Neural Networks\n\n```python\nimport torchvision.transforms as T\n\ntransform = T.Compose([\n    T.Resize(256),\n    T.CenterCrop(224),\n    T.ToTensor(),          # HWC → CHW, scales to [0, 1]\n    T.Normalize(\n        mean=[0.485, 0.456, 0.406],  # ImageNet stats\n        std=[0.229, 0.224, 0.225]\n    ),\n])\n\ntensor = transform(img_color)  # Shape: (3, 224, 224)\n```\n\nNotice PyTorch uses **CHW** (channels first) while NumPy/PIL use **HWC** (channels last).",
+      "title": "Patterns Are Everywhere",
+      "content_md": "# Patterns Are Everywhere 🔁\n\n<buddy mood=\"wow\">You're a pattern-spotting machine! Every time you guess what comes next, your brain is finding a pattern.</buddy>\n\nA **pattern** is something that repeats or follows a rule.\n\n- 🌅 The sun rises every morning\n- 🎵 A song's chorus comes back again and again\n- 🔢 2, 4, 6, 8... the next number is probably 10\n\nAI is really good at finding patterns, even in data so big that no human could ever look at it all.\n\n<!-- step -->\n\n## Find the pattern 🧩\n\n<pickword sentence=\"3, 6, 9, 12, ___\" options=\"15|13|20\" answer=\"0\" hint=\"How much does each number go up by?\" explain=\"Each number goes up by 3, so next is 15.\"></pickword>\n\n<pickword sentence=\"🔴 🔵 🔴 🔵 🔴 ___\" options=\"🔵|🔴|🟢\" answer=\"0\" explain=\"Red and blue take turns, so blue comes next.\"></pickword>\n\n<flipcard front=\"🛒 A shop notices people who buy pasta often buy tomato sauce too. What did the shop find?\" back=\"A pattern in its data! It might put the sauce next to the pasta, or suggest it when you shop online.\"></flipcard>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"JrXazCEACVo\"></watch>\n\n<!-- step -->\n\n## From patterns to predictions 🔮\n\nOnce an AI finds a pattern, it can make a **prediction**: a smart guess about something it hasn't seen yet.\n\n- 🌧️ Dark clouds plus wind often lead to rain, so a weather AI predicts rain.\n- 🎬 You watched three space movies, so a movie AI predicts you'll like another one.\n\n<quickcheck question=\"What is a prediction?\" options=\"A fact that is always true|A smart guess based on patterns|A random answer|A type of robot\" answer=\"1\" explain=\"A prediction uses patterns from the past to guess about the future, and it can be wrong!\"></quickcheck>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Convolutional Neural Networks Explained",
-      "content_md": "# Convolutional Neural Networks Explained\n\nCNNs are the breakthrough architecture that gave machines the ability to understand images. They learn hierarchical visual features automatically.\n\n## Why Not Use a Regular MLP?\n\nA 224×224 RGB image has 150,528 pixels. A fully connected layer from this to just 1000 neurons would need **150 million** weights — for one layer! CNNs solve this with two key ideas:\n\n1. **Parameter sharing**: The same small filter scans the entire image.\n2. **Local connectivity**: Each neuron only looks at a small patch.\n\n## The Convolution Operation\n\nA **filter** (or kernel) is a small matrix (e.g., 3×3) that slides across the image, computing dot products:\n\n```\nInput Patch:     Filter:       Output:\n[1, 2, 3]       [1, 0, -1]    \n[4, 5, 6]   ×   [1, 0, -1]  = 1×1 + 2×0 + 3×(-1) +\n[7, 8, 9]       [1, 0, -1]    4×1 + 5×0 + 6×(-1) +\n                               7×1 + 8×0 + 9×(-1) = -6\n```\n\n```python\nimport torch.nn as nn\n\n# Conv layer: 3 input channels (RGB), 16 filters, 3×3 kernel\nconv = nn.Conv2d(in_channels=3, out_channels=16, kernel_size=3, padding=1)\n\n# Input: (batch=1, channels=3, height=224, width=224)\n# Output: (batch=1, channels=16, height=224, width=224)\n```\n\n## What Filters Learn\n\n| Layer Depth | Learns | Example |\n|-------------|--------|---------|\n| Layer 1 | Edges, corners | Horizontal/vertical lines |\n| Layer 2-3 | Textures, patterns | Fur, stripes, grids |\n| Layer 4-5 | Parts | Eyes, wheels, windows |\n| Deep layers | Objects | Faces, cars, cats |\n\nThis hierarchy is learned automatically from data — no human engineering required.\n\n## Pooling Layers\n\nPooling reduces spatial dimensions, keeping the most important information:\n\n```\nMax Pooling (2×2):\n[1, 3, 2, 4]      [3, 4]\n[5, 6, 7, 8]  →   [6, 8]\n[1, 2, 3, 4]\n[5, 6, 7, 8]\n```\n\n```python\npool = nn.MaxPool2d(kernel_size=2, stride=2)\n# Input:  (1, 16, 224, 224)\n# Output: (1, 16, 112, 112)  ← halved spatial dims\n```\n\n## A Typical CNN Architecture\n\n```\nInput (3, 224, 224)\n  → Conv(3→32) + ReLU + MaxPool    → (32, 112, 112)\n  → Conv(32→64) + ReLU + MaxPool   → (64, 56, 56)\n  → Conv(64→128) + ReLU + MaxPool  → (128, 28, 28)\n  → Flatten                         → (100352)\n  → Linear(100352→512) + ReLU\n  → Linear(512→10)                  → 10 class scores\n```\n\nThe convolutional layers **extract features**; the linear layers **classify** based on those features.",
-      "xp_reward": 20,
-      "coins_reward": 5,
-      "is_mandatory": true
-    },
-    {
-      "order": 3,
-      "title": "Transfer Learning & Pre-Trained Models",
-      "content_md": "# Transfer Learning & Pre-Trained Models\n\nTraining a CNN from scratch requires millions of images and days of GPU time. Transfer learning lets you leverage models already trained on massive datasets.\n\n## The Idea\n\n```\nPre-trained model (trained on ImageNet: 14M images, 1000 classes)\n  → Remove the final classification layer\n  → Add your own layer (e.g., 2 classes: cat vs dog)\n  → Fine-tune on your small dataset\n```\n\nThe early layers (edges, textures) are **universal** — they transfer to almost any image task.\n\n## Popular Pre-Trained Models\n\n| Model | Year | Params | Top-1 Accuracy | Speed |\n|-------|------|--------|----------------|-------|\n| ResNet-50 | 2015 | 25M | 76.1% | Fast |\n| EfficientNet-B0 | 2019 | 5.3M | 77.1% | Fast |\n| ViT-B/16 | 2020 | 86M | 81.8% | Medium |\n| ConvNeXt-T | 2022 | 28M | 82.1% | Fast |\n\n## PyTorch Implementation\n\n```python\nimport torch\nimport torch.nn as nn\nfrom torchvision import models\n\n# Load pre-trained ResNet-50\nmodel = models.resnet50(weights='IMAGENET1K_V2')\n\n# Freeze all layers (don't update their weights)\nfor param in model.parameters():\n    param.requires_grad = False\n\n# Replace the final layer for our task (e.g., 2 classes)\nmodel.fc = nn.Sequential(\n    nn.Linear(2048, 256),\n    nn.ReLU(),\n    nn.Dropout(0.3),\n    nn.Linear(256, 2),  # cat vs dog\n)\n\n# Only the new layers will be trained\noptimizer = torch.optim.Adam(model.fc.parameters(), lr=0.001)\n```\n\n## Fine-Tuning Strategies\n\n| Strategy | When to Use |\n|----------|-------------|\n| **Feature extraction** (freeze all, train head only) | Very small dataset (<1000 images) |\n| **Partial fine-tuning** (unfreeze last few layers) | Medium dataset (1000-10000) |\n| **Full fine-tuning** (unfreeze everything, low LR) | Large dataset (>10000) |\n\n```python\n# Partial fine-tuning: unfreeze last residual block\nfor param in model.layer4.parameters():\n    param.requires_grad = True\n\n# Use different learning rates\noptimizer = torch.optim.Adam([\n    {'params': model.layer4.parameters(), 'lr': 1e-4},  # slow\n    {'params': model.fc.parameters(), 'lr': 1e-3},       # fast\n])\n```\n\n## Data Augmentation\n\nWith small datasets, augmentation is critical to prevent overfitting:\n\n```python\nimport torchvision.transforms as T\n\ntrain_transform = T.Compose([\n    T.RandomResizedCrop(224),\n    T.RandomHorizontalFlip(),\n    T.RandomRotation(15),\n    T.ColorJitter(brightness=0.2, contrast=0.2),\n    T.ToTensor(),\n    T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),\n])\n```\n\nEach training image is randomly transformed every epoch, effectively multiplying your dataset size.",
+      "title": "How Sure Is the AI?",
+      "content_md": "# How Sure Is the AI? 🎯\n\n<buddy mood=\"think\">Here's something cool: AI doesn't just guess, it also says **how sure** it is!</buddy>\n\nWhen an AI looks at a photo, it might say:\n\n- 🐱 Cat: **92% sure**\n- 🐶 Dog: **6% sure**\n- 🦊 Fox: **2% sure**\n\nThis is called **confidence**. The AI picks the answer with the highest number: *cat*.\n\nBut 92% isn't 100%. Even a confident AI can be wrong!\n\n<!-- step -->\n\n## Reading confidence 📊\n\n<quickcheck question=\"A fruit AI says: Apple 55%, Pear 40%, Orange 5%. What will it answer?\" options=\"Orange|Pear|Apple|It can't decide\" answer=\"2\" hint=\"Which number is biggest?\" explain=\"Apple has the highest confidence, so the AI answers apple, but 55% means it's not very sure.\"></quickcheck>\n\n<quickcheck question=\"Which answer should you trust the most?\" options=\"Dog, 51% sure|Dog, 97% sure|Dog, 60% sure|They are all the same\" answer=\"1\" explain=\"97% means the AI is much more confident. Still, it can be wrong sometimes!\"></quickcheck>\n\n<buddy mood=\"happy\">When an AI is only a little bit sure, a good app might ask a human to double-check.</buddy>\n\n<!-- step -->\n\n## Mistakes are normal 🙃\n\nEvery AI makes mistakes. A good AI is one that is right **most** of the time, not every time.\n\n<flipcard front=\"📧 A spam filter put your friend's party invite into the spam folder. Why?\" back=\"The invite matched some patterns of spam, maybe lots of exclamation marks!!! The AI made a wrong prediction. That's why you should still check your spam folder.\"></flipcard>\n\n<pickword sentence=\"Even a very confident AI can sometimes be ___.\" options=\"wrong|purple|asleep\" answer=\"0\"></pickword>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
+      "order": 3,
+      "title": "Two Ways to Guess",
+      "content_md": "# Two Ways to Guess 🧠\n\n<buddy mood=\"wow\">Let's peek inside two simple ways AI can make predictions. You already use both of them!</buddy>\n\n### 1. The 20 Questions way 🌳\n\nSome AIs ask a chain of **yes/no questions**, like the game *20 Questions*:\n\n1. Does it have feathers? **No**\n2. Does it bark? **Yes**\n3. ➜ It's a **dog**!\n\nThis kind of AI is called a **decision tree**, because the questions branch out like a tree.\n\n<!-- step -->\n\n## Build the question chain 🌳\n\n<sortit prompt=\"An animal-guessing AI is trying to guess a penguin. Put its questions in a sensible order, from general to specific.\" items=\"Is it an animal?|Does it have feathers?|Can it fly?|Does it live where it's icy?\" hint=\"Start with the biggest question and narrow it down.\" explain=\"Good decision trees ask big questions first, then narrow things down step by step.\"></sortit>\n\n<!-- step -->\n\n### 2. The Look-Alike way 👯\n\nOther AIs ask: **which examples I've seen before look most like this new one?**\n\nIf a new fruit is round, red and small, it looks most like the apples it has seen, so it guesses *apple*.\n\nThis is called **nearest neighbours**, because it looks for the closest look-alikes.\n\n<quickcheck question=\"A new song is fast, loud and has electric guitars. The look-alike AI finds that the most similar songs it knows are all rock. What will it guess?\" options=\"Lullaby|Rock|Classical|Silence\" answer=\"1\" explain=\"Its nearest look-alikes are rock songs, so it guesses rock.\"></quickcheck>\n\n<sortbins prompt=\"Which way of guessing is each one?\" bins=\"20 Questions 🌳|Look-Alike 👯\" items=\"Asks: does it have wheels? then: does it have wings?::0|Finds the 5 most similar houses to guess a price::1|Follows yes and no branches to an answer::0|Says your new friend likes what similar kids like::1\" explain=\"Question chains are decision trees. Finding similar examples is nearest neighbours.\"></sortbins>",
+      "xp_reward": 20,
+      "coins_reward": 10,
+      "is_mandatory": true
+    },
+    {
       "order": 4,
-      "title": "Hands-On: CIFAR-10 Image Classifier",
-      "content_md": "# Hands-On: CIFAR-10 Image Classifier\n\nBuild a complete CNN pipeline to classify 10 categories of 32×32 images: airplanes, cars, birds, cats, deer, dogs, frogs, horses, ships, and trucks.\n\n## The Dataset\n\n```python\nimport torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torchvision import datasets, transforms\nfrom torch.utils.data import DataLoader\n\ntransform_train = transforms.Compose([\n    transforms.RandomHorizontalFlip(),\n    transforms.RandomCrop(32, padding=4),\n    transforms.ToTensor(),\n    transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616)),\n])\n\ntransform_test = transforms.Compose([\n    transforms.ToTensor(),\n    transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616)),\n])\n\ntrain_set = datasets.CIFAR10('./data', train=True, download=True, transform=transform_train)\ntest_set = datasets.CIFAR10('./data', train=False, transform=transform_test)\n\ntrain_loader = DataLoader(train_set, batch_size=128, shuffle=True)\ntest_loader = DataLoader(test_set, batch_size=256)\n\nclasses = ('airplane', 'automobile', 'bird', 'cat', 'deer',\n           'dog', 'frog', 'horse', 'ship', 'truck')\n```\n\n## Define the CNN\n\n```python\nclass CIFAR10CNN(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.features = nn.Sequential(\n            nn.Conv2d(3, 32, 3, padding=1),\n            nn.BatchNorm2d(32),\n            nn.ReLU(),\n            nn.Conv2d(32, 32, 3, padding=1),\n            nn.BatchNorm2d(32),\n            nn.ReLU(),\n            nn.MaxPool2d(2),\n            nn.Dropout2d(0.25),\n\n            nn.Conv2d(32, 64, 3, padding=1),\n            nn.BatchNorm2d(64),\n            nn.ReLU(),\n            nn.Conv2d(64, 64, 3, padding=1),\n            nn.BatchNorm2d(64),\n            nn.ReLU(),\n            nn.MaxPool2d(2),\n            nn.Dropout2d(0.25),\n        )\n        self.classifier = nn.Sequential(\n            nn.Flatten(),\n            nn.Linear(64 * 8 * 8, 512),\n            nn.ReLU(),\n            nn.Dropout(0.5),\n            nn.Linear(512, 10),\n        )\n\n    def forward(self, x):\n        x = self.features(x)\n        x = self.classifier(x)\n        return x\n\nmodel = CIFAR10CNN()\nprint(f'Parameters: {sum(p.numel() for p in model.parameters()):,}')\n```\n\n## Train\n\n```python\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=0.001)\n\nfor epoch in range(1, 16):\n    model.train()\n    running_loss = 0\n    for images, labels in train_loader:\n        optimizer.zero_grad()\n        outputs = model(images)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()\n        running_loss += loss.item()\n    print(f'Epoch {epoch:2d} | Loss: {running_loss/len(train_loader):.4f}')\n```\n\n## Evaluate\n\n```python\nmodel.eval()\ncorrect, total = 0, 0\nwith torch.no_grad():\n    for images, labels in test_loader:\n        outputs = model(images)\n        _, predicted = outputs.max(1)\n        total += labels.size(0)\n        correct += predicted.eq(labels).sum().item()\n\nprint(f'Test Accuracy: {100 * correct / total:.1f}%')\n# Expected: ~85-88% after 15 epochs\n```\n\n## Challenge\n\nReplace the custom CNN with a pre-trained `resnet18` using transfer learning. Can you break 90% accuracy?",
+      "title": "Bonus Mission: Be a Decision Tree!",
+      "content_md": "# ⭐ Bonus Mission: Be a Decision Tree!\n\n<buddy mood=\"happy\">Let's build a decision tree with paper, no computer needed!</buddy>\n\n<tryit title=\"Mission: The guess-my-snack tree\">Pick 6 snacks you know, like an apple, chips, a banana, a cookie, popcorn and a carrot. On paper, draw a tree of **yes/no questions** that ends with each snack. Example first question: *Is it sweet?* Then test it on a friend: they secretly pick a snack and you follow your tree to guess it!</tryit>\n\n<!-- step -->\n\n## How good was your tree? 🧪\n\n<tryit title=\"Mission: Find the weak spot\">Add a **new snack** your tree has never seen, like a strawberry. Follow your questions. Where does it end up? If the tree gets it wrong, that's just like an AI meeting a new example it wasn't trained for. How would you change a question to fix it?</tryit>\n\n<quickcheck question=\"Your snack tree guessed a strawberry is a cookie. What does that show?\" options=\"Trees can never work|The tree met something new and needs better questions or more examples|Strawberries are cookies|You should stop playing\" answer=\"1\" explain=\"Every AI meets new things. Improving the questions, or the data, makes it better.\"></quickcheck>\n\n<!-- step -->\n\n## Level 3 almost done! 🏁\n\n<pickword sentence=\"A smart guess based on patterns is called a ___.\" options=\"prediction|password|pancake\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! Get 3 out of 5 to unlock Level 4: teaching a computer to see. 👀</buddy>",
       "xp_reward": 25,
       "coins_reward": 10,
       "is_mandatory": false

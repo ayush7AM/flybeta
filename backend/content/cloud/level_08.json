@@ -7,97 +7,93 @@
   },
   "level": {
     "number": 8,
-    "title": "CI/CD & Observability",
-    "description": "Ship safely and see what production is doing — automated pipelines, deployment strategies, logs, metrics, traces and SLOs.",
+    "title": "Robots Doing Chores",
+    "description": "Write precise algorithms, build IF-THEN automations with triggers and actions, and use loops to let computers do huge jobs by themselves.",
     "quiz_data": [
       {
-        "question": "What is Continuous Integration (CI)?",
+        "question": "What is an algorithm?",
         "options": [
-          "Releasing once a year",
-          "Automatically building and testing every change that gets pushed",
-          "Manually copying files to a server",
-          "Merging two databases"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What is a canary deployment?",
-        "options": [
-          "Deploying only at night",
-          "Running two databases at once",
-          "Releasing to a small share of users first and expanding if it stays healthy",
-          "Deleting the old version first"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What are the three pillars of observability?",
-        "options": [
-          "Logs, metrics and traces",
-          "CPU, RAM and disk",
-          "Dev, staging and production",
-          "Build, test and deploy"
+          "Step-by-step instructions to finish a job",
+          "A kind of server",
+          "A password",
+          "A cloud in the sky"
         ],
         "correct_index": 0
       },
       {
-        "question": "What is an SLO?",
+        "question": "In 'IF it's 9 p.m. THEN turn on the night light', what is the action?",
         "options": [
-          "A legal contract with customers",
-          "A type of load balancer",
-          "A log format",
-          "An internal reliability target, e.g. 99.9% of requests succeed"
+          "It's 9 p.m.",
+          "The clock",
+          "Turn on the night light",
+          "The bedroom"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Which job is best done with a loop?",
+        "options": [
+          "Switching on one lamp",
+          "Opening one web page",
+          "Renaming one file",
+          "Adding a watermark to 500 photos"
         ],
         "correct_index": 3
       },
       {
-        "question": "Which is the better alert?",
+        "question": "Why must instructions for computers be precise?",
         "options": [
-          "CPU above 80% on one server",
-          "5% of checkout requests failing for 5 minutes",
-          "Disk usage changed by 1%",
-          "A new deployment started"
+          "Computers like long words",
+          "Computers do exactly what they're told",
+          "Computers can guess what you mean",
+          "It makes them faster"
         ],
         "correct_index": 1
+      },
+      {
+        "question": "What is automation?",
+        "options": [
+          "Computers doing chores by themselves",
+          "Cars with no wheels",
+          "Typing very fast",
+          "Turning computers off"
+        ],
+        "correct_index": 0
       }
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "title": "From Commit to Cloud: CI/CD Pipelines",
-      "content_md": "# From Commit to Cloud: CI/CD Pipelines 🚦\n\nIn the early days, deploying meant someone copying files onto a server late on a Friday night. Modern teams ship many times a day — safely — because a **pipeline** does the boring, error-prone work automatically.\n\n## CI vs CD\n\n| Term | Meaning | Runs on |\n|------|---------|---------|\n| **Continuous Integration (CI)** | Every change is automatically built and tested | Every push / pull request |\n| **Continuous Delivery** | Every passing build is *ready* to release with one click | Main branch |\n| **Continuous Deployment** | Every passing build is released automatically | Main branch |\n\n<flipcard front=\"🔁 What is Continuous Integration?\" back=\"Automatically building and testing every code change as soon as it's pushed, so bugs are caught within minutes instead of at release time.\"></flipcard>\n\n## A Typical Pipeline\n\n```text\npush → lint → unit tests → build Docker image → scan image → push to registry → deploy to staging → smoke test → deploy to production\n```\n\nIf any stage fails, the pipeline stops and nothing broken reaches users.\n\n## GitHub Actions Example\n\nSave this as `.github/workflows/ci.yml` — GitHub runs it on every push:\n\n```yaml\nname: ci\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test-and-build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n\n      - run: pip install -r requirements.txt\n      - run: pytest\n\n      - name: Build the Docker image\n        run: docker build -t my-app:${{ github.sha }} .\n```\n\nTagging the image with the commit SHA means you always know exactly which code is running.\n\n## Safe Deployment Strategies\n\n| Strategy | How it works | Rollback |\n|----------|--------------|----------|\n| **Rolling** | Replace servers a few at a time | Roll forward or back gradually |\n| **Blue/Green** | Run the new version next to the old, then switch traffic over | Switch traffic back instantly |\n| **Canary** | Send a small slice (e.g. 5%) of users to the new version first | Stop the canary if errors rise |\n\n<flipcard front=\"🐤 What is a canary deployment?\" back=\"Releasing a new version to a small percentage of users first and watching error rates — if it looks healthy, gradually send everyone to it.\"></flipcard>\n\n## Secrets in Pipelines\n\nNever write passwords or keys in the workflow file. Store them as **encrypted repository secrets** and reference them: `${{ secrets.CLOUD_API_TOKEN }}`.\n",
-      "xp_reward": 25,
-      "coins_reward": 15,
-      "is_mandatory": true,
-      "lesson_type": "theory"
+      "title": "Instructions Computers Follow",
+      "content_md": "# Instructions Computers Follow 📜\n\n<buddy mood=\"think\">Computers are super fast, but they do **exactly** what they're told. Nothing more, nothing less!</buddy>\n\nA list of step-by-step instructions to finish a job is called an **algorithm**. A recipe is an algorithm. So are directions to your friend's house.\n\nCloud engineers write algorithms so computers can do chores **automatically**, like backing up files every night or sending a reminder at 7 a.m. This is called **automation**.\n\nInstructions must be **precise**. *Make a sandwich* isn't enough for a computer. Which bread? How much butter? In what order?\n\n<!-- step -->\n\n## Make the sandwich 🥪\n\n<sortit prompt=\"Put the sandwich algorithm in the right order.\" items=\"Take two slices of bread|Spread butter on one slice|Add the cheese on top of the butter|Put the second slice on top|Cut the sandwich in half\" hint=\"You can't add cheese before the bread is out!\" explain=\"Every step in the right order. Swap two steps and the result could be a mess!\"></sortit>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"6hfOvs8pY1k\"></watch>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"What is an algorithm?\" options=\"A type of robot|A set of step-by-step instructions to finish a job|A broken program|A musical rhythm\" answer=\"1\" explain=\"Algorithms are precise, ordered instructions. Computers follow them exactly.\"></quickcheck>\n\n<pickword sentence=\"When computers do chores by themselves, we call it ___.\" options=\"automation|imagination|decoration\" answer=\"0\"></pickword>",
+      "xp_reward": 20,
+      "coins_reward": 10,
+      "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Observability: Logs, Metrics & Traces",
-      "content_md": "# Observability: Logs, Metrics & Traces 🔭\n\nOnce your app is live, you can't attach a debugger to production. **Observability** is your ability to understand what the system is doing from the signals it emits — so you can answer \"why is it slow?\" at 2 a.m.\n\n## The Three Pillars\n\n| Pillar | What it is | Answers |\n|--------|------------|---------|\n| **Logs** | Timestamped records of individual events | *What happened* for this request? |\n| **Metrics** | Numbers measured over time | *How much / how often*? Is it getting worse? |\n| **Traces** | The path of one request across services | *Where* did the time go? |\n\n<flipcard front=\"🏛️ What are the three pillars of observability?\" back=\"Logs (individual events), metrics (numbers over time) and traces (one request's journey across services).\"></flipcard>\n\n## Structured Logs\n\nPlain-text logs are hard to search. **Structured** (JSON) logs can be filtered and counted:\n\n```python\nimport json, logging, time\n\nlogging.basicConfig(level=logging.INFO, format=\"%(message)s\")\nlog = logging.getLogger(\"checkout\")\n\nstart = time.time()\n# ... handle the order ...\nlog.info(json.dumps({\n    \"event\": \"order_placed\",\n    \"order_id\": \"A1042\",\n    \"amount_inr\": 1299,\n    \"duration_ms\": round((time.time() - start) * 1000),\n}))\n```\n\nNever log passwords, tokens or full card numbers.\n\n## Metrics That Matter\n\nFor any service, watch the **RED** metrics:\n\n| Metric | Meaning |\n|--------|---------|\n| **R**ate | Requests per second |\n| **E**rrors | Failed requests per second (or %) |\n| **D**uration | How long requests take — watch the 95th/99th percentile, not just the average |\n\n<flipcard front=\"⏱️ Why watch p95 latency instead of the average?\" back=\"Averages hide the slow tail. p95 means 95% of requests are faster than this — it shows what your unluckiest users actually experience.\"></flipcard>\n\n## Traces\n\nA single click might travel through an API, a queue, two microservices and a database. A **trace** stitches those steps together so you can see that, for example, 1.8 of the 2 seconds were spent waiting on one slow database query. **OpenTelemetry** is the open standard for producing traces, metrics and logs.\n\n## Tools\n\n| Platform | Built-in observability |\n|----------|------------------------|\n| AWS | CloudWatch Logs & Metrics, X-Ray |\n| GCP | Cloud Logging, Cloud Monitoring, Cloud Trace |\n| Azure | Azure Monitor, Application Insights |\n| Open source | Prometheus + Grafana, Loki, Jaeger |\n| Error tracking | Sentry |\n",
-      "xp_reward": 25,
-      "coins_reward": 15,
-      "is_mandatory": true,
-      "lesson_type": "theory"
+      "title": "If This, Then That",
+      "content_md": "# If This, Then That 🔀\n\n<buddy mood=\"happy\">Lots of automations follow a simple pattern: **IF** something happens, **THEN** do something!</buddy>\n\n- 📶 **If** the phone connects to home Wi-Fi, **then** back up new photos\n- 🌙 **If** it's 9 p.m., **then** turn on the night light\n- ❌ **If** a server stops working, **then** send an alert to an engineer\n\nThe *if* part is called the **trigger**. The *then* part is the **action**.\n\n<!-- step -->\n\n## Trigger or action? 🎯\n\n<sortbins prompt=\"In each automation, is this part the trigger or the action?\" bins=\"Trigger (IF) 🔔|Action (THEN) ⚙️\" items=\"It starts raining::0|Send a take-an-umbrella message::1|A new photo is taken::0|Copy the photo to the cloud::1|The clock reaches 7 a.m.::0|Play the alarm song::1\" hint=\"The trigger is what happens first. The action is the response.\" explain=\"Triggers start an automation, actions are what it does in response.\"></sortbins>\n\n<!-- step -->\n\n## Build an automation 🛠️\n\n<pickword sentence=\"IF the plant's soil is dry, THEN ___ the plant.\" options=\"water|paint|unplug\" answer=\"0\"></pickword>\n\n<quickcheck question=\"In the rule IF a server stops working THEN send an alert, what is the trigger?\" options=\"Send an alert|A server stops working|The engineer|The cloud\" answer=\"1\" explain=\"The trigger is the event that starts it: the server stopping.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
+      "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Alerts, SLOs & Incident Response",
-      "content_md": "# Alerts, SLOs & Incident Response 🚨\n\nCollecting signals is only half the job. You also need to decide **what \"good enough\" means** and **who gets woken up** when it isn't.\n\n## SLI, SLO, SLA\n\n| Term | Meaning | Example |\n|------|---------|---------|\n| **SLI** — Service Level *Indicator* | A measurement | % of requests that succeed in < 300 ms |\n| **SLO** — Service Level *Objective* | Your internal target for that SLI | 99.9% over 30 days |\n| **SLA** — Service Level *Agreement* | A promise to customers, with penalties | 99.5% or customers get credits |\n\nSet the SLO **stricter** than the SLA so you notice problems before you owe anyone money.\n\n<flipcard front=\"🎯 SLO vs SLA?\" back=\"An SLO is your internal reliability target (e.g. 99.9%). An SLA is a contract with customers that has consequences if you miss it — so it's usually looser than the SLO.\"></flipcard>\n\n## Error Budgets\n\nA 99.9% monthly SLO allows 0.1% failure — about **43 minutes** of downtime in a 30-day month. That's your **error budget**.\n\n- Budget left? Ship features and take sensible risks.\n- Budget used up? Pause risky releases and fix reliability first.\n\n## Alert on Symptoms, Not Causes\n\n| Bad alert | Good alert |\n|-----------|------------|\n| \"CPU above 80% on server 3\" | \"5% of checkout requests failing for 5 minutes\" |\n| Fires many times a day and gets ignored | Fires rarely and always means users are hurting |\n\nEvery alert should be **actionable**. If nobody needs to act, make it a dashboard, not a page.\n\n## When Things Break: Incident Response\n\n1. **Detect** — an alert fires or users report a problem.\n2. **Triage** — how bad is it? Who is affected?\n3. **Mitigate first** — roll back, fail over or scale up to *stop the pain*. The root cause can wait.\n4. **Communicate** — post status updates regularly.\n5. **Resolve and review** — write a **blameless postmortem**: what happened, why, and what changes prevent a repeat.\n\n<flipcard front=\"🧯 What is a blameless postmortem?\" back=\"An incident write-up focused on how the system and process allowed the failure — not on blaming a person — so people share details honestly and real fixes get made.\"></flipcard>\n\nKeep a **runbook** for each alert: what it means, what to check first, and how to roll back.\n",
+      "title": "Loops: Again and Again",
+      "content_md": "# Loops: Again and Again 🔁\n\n<buddy mood=\"wow\">What if you need to resize 10,000 photos? You don't write 10,000 instructions. You use a **loop**!</buddy>\n\nA **loop** repeats instructions:\n\n- 🔁 **For each** photo in the folder, make a smaller copy\n- 🔁 **Repeat 10 times**: jump!\n- 🔁 **Every night at 2 a.m.**: back up all files\n\nLoops let a few lines of instructions do a huge amount of work. That's the real superpower of automation.\n\n<!-- step -->\n\n## Spot the loop 🔍\n\n<sortbins prompt=\"Does each job need a loop?\" bins=\"Needs a loop 🔁|Just once ☝️\" items=\"Send a birthday message to every student in the school::0|Switch on one lamp::1|Check every server, every minute, all day::0|Rename a single file::1|Add a watermark to 500 photos::0|Open one web page::1\" hint=\"Does the same step happen many times?\" explain=\"Whenever the same step repeats many times, a loop saves you from writing it again and again.\"></sortbins>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<quickcheck question=\"Why do engineers use loops?\" options=\"To make programs longer|To repeat steps many times without writing them again and again|To slow computers down|Loops are only for games\" answer=\"1\" explain=\"A short loop can do thousands of repeated jobs.\"></quickcheck>",
       "xp_reward": 25,
-      "coins_reward": 15,
-      "is_mandatory": true,
-      "lesson_type": "theory"
+      "coins_reward": 10,
+      "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: A CI Pipeline for Your Container",
-      "content_md": "# Hands-On: A CI Pipeline for Your Container 🛠️\n\nLet's give the containerised app from Level 4 an automatic pipeline that tests it, builds the image and publishes it to GitHub's container registry.\n\n## 1. A Tiny App With a Test\n\n```text\nmy-service/\n├── app.py\n├── test_app.py\n├── requirements.txt     # flask, pytest\n├── Dockerfile\n└── .github/workflows/ci.yml\n```\n\n```python\n# app.py\nfrom flask import Flask\napp = Flask(__name__)\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}\n```\n\n```python\n# test_app.py\nfrom app import app\n\ndef test_health():\n    response = app.test_client().get(\"/health\")\n    assert response.status_code == 200\n    assert response.json[\"status\"] == \"ok\"\n```\n\n## 2. The Workflow\n\n```yaml\n# .github/workflows/ci.yml\nname: ci\non: [push, pull_request]\n\npermissions:\n  contents: read\n  packages: write\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest\n\n  publish:\n    needs: test            # only runs if the tests passed\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - run: |\n          OWNER=$(echo \"${{ github.repository_owner }}\" | tr '[:upper:]' '[:lower:]')   # registry names must be lowercase\n          IMAGE=ghcr.io/$OWNER/my-service:${{ github.sha }}\n          docker build -t \"$IMAGE\" .\n          docker push \"$IMAGE\"\n```\n\n## 3. Watch It Run\n\nPush to GitHub and open the **Actions** tab. Break the test on purpose (change `\"ok\"` to `\"okay\"`) and push again — the `publish` job never runs. That's CI protecting production.\n\n## 4. Challenges\n\n- Add a linting step (`ruff check .`) before the tests.\n- Add a status badge for the workflow to your README.\n- Deploy the pushed image to a serverless container service (Cloud Run, App Runner or Azure Container Apps).\n",
-      "xp_reward": 35,
-      "coins_reward": 20,
-      "is_mandatory": false,
-      "lesson_type": "lab"
+      "title": "Bonus Mission: Program a Grown-up!",
+      "content_md": "# ⭐ Bonus Mission: Program a Grown-up!\n\n<buddy mood=\"happy\">Can you write instructions so exact that a grown-up can follow them, word for word?</buddy>\n\n<tryit title=\"Mission: The literal robot\">Write step-by-step instructions for a simple job, like putting on a jumper or making a glass of juice. Ask a grown-up to be a **robot** and follow your words **exactly**, nothing more. If you wrote *put on the jumper* without saying which way round, they might wear it upside down! Fix your algorithm and try again.</tryit>\n\n<!-- step -->\n\n## Add a loop and a trigger 🔁\n\n<tryit title=\"Mission: Robot dance\">Write a dance algorithm with a **loop** (*repeat 4 times: clap, jump*) and a **trigger** (*IF I say freeze, THEN stop*). Perform it with your family robot!</tryit>\n\n<quickcheck question=\"The robot put the jumper on upside down. What was the real problem?\" options=\"The robot was naughty|The instructions weren't precise enough|Jumpers are confusing|The robot needed a loop\" answer=\"1\" explain=\"Computers do exactly what they're told. Precise instructions avoid surprises.\"></quickcheck>\n\n<!-- step -->\n\n## Level 8 almost done! 🏁\n\n<pickword sentence=\"Instructions that repeat are called a ___.\" options=\"loop|loaf|leap\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! 3 out of 5 unlocks Level 9: clouds use energy too. 🌱</buddy>",
+      "xp_reward": 30,
+      "coins_reward": 15,
+      "is_mandatory": false
     }
   ]
 }

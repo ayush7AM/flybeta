@@ -36,3 +36,12 @@ build/
 
 # Node.js
 node_modules/
+
+# Uploaded user files (avatars)
+backend/media/
+backend/staticfiles/
+
+# Deploy tool state and local editor/agent config
+.vercel/
+.claude/
+backend/e2e.sqlite3

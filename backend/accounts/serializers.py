@@ -4,6 +4,8 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.core.mail import send_mail
 from django.conf import settings
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 User = get_user_model()
@@ -24,6 +26,12 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs['password'] != attrs['password_confirm']:
             raise serializers.ValidationError({'password_confirm': 'Passwords do not match.'})
+        # Django's password rules: not too common, not all numbers, not like the username
+        candidate = User(username=attrs.get('username', ''), email=attrs.get('email', ''), name=attrs.get('name', ''))
+        try:
+            validate_password(attrs['password'], user=candidate)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({'password': list(e.messages)})
         return attrs
 
     def create(self, validated_data):
@@ -42,21 +50,20 @@ class RegisterSerializer(serializers.ModelSerializer):
 class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
-    def validate_email(self, value):
-        if not User.objects.filter(email=value).exists():
-            raise serializers.ValidationError('No account found with this email address.')
-        return value
-
     def save(self):
+        # Same response whether or not the email has an account, so the
+        # endpoint can't be used to find out who is registered.
         email = self.validated_data['email']
-        user = User.objects.get(email=email)
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        if user is None:
+            return None
 
         # Generate token and encoded uid
         token = default_token_generator.make_token(user)
         uid = urlsafe_base64_encode(force_bytes(user.pk))
 
         # Build the reset URL (frontend will handle this route)
-        reset_url = f'http://localhost:5173/reset-password/{uid}/{token}/'
+        reset_url = f'{settings.FRONTEND_URL}/reset-password/{uid}/{token}/'
 
         # Dispatch email in a background thread so the API responds instantly
         import threading
@@ -75,14 +82,14 @@ class PasswordResetRequestSerializer(serializers.Serializer):
                         f'— The FlyBeta Team 🚀'
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[email],
+                    recipient_list=[user.email],
                 )
             except Exception as e:
                 logging.getLogger(__name__).error(f'Background email failed: {e}')
 
         threading.Thread(target=_send, daemon=True).start()
 
-        return {'uid': uid, 'token': token}
+        return user
 
 
 # ---------------------------------------------------------------------------
@@ -103,6 +110,11 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
         if not default_token_generator.check_token(user, attrs['token']):
             raise serializers.ValidationError({'token': 'Invalid or expired token.'})
+
+        try:
+            validate_password(attrs['new_password'], user=user)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({'new_password': list(e.messages)})
 
         attrs['user'] = user
         return attrs

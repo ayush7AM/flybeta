@@ -224,6 +224,48 @@ export const completeLesson = async (lessonId) => {
 };
 
 // ── AI endpoints ────────────────────────────────────────────────────────
+// Submit a capstone and wait for the AI review. The server answers 202 at once
+// and grades in the background, so poll the submission until it's finished.
+const CAPSTONE_POLL_MS = 2000;
+const CAPSTONE_TIMEOUT_MS = 3 * 60 * 1000;
+
+export const submitCapstone = async (payload) => {
+  const { data: first } = await api.post('capstone/', payload);
+  let submission = first;
+  const started = Date.now();
+  while (submission.status === 'pending') {
+    if (Date.now() - started > CAPSTONE_TIMEOUT_MS) {
+      throw new Error('The review is taking longer than usual. Check back in a few minutes.');
+    }
+    await new Promise((resolve) => setTimeout(resolve, CAPSTONE_POLL_MS));
+    ({ data: submission } = await api.get(`capstone/${submission.id}/`));
+  }
+  if (submission.status === 'failed') {
+    const err = new Error(submission.ai_feedback || 'The review could not be finished. Please try again.');
+    err.response = { data: { error: err.message } };
+    throw err;
+  }
+  return submission;
+};
+
+// Friendly message for a failed AI request (login needed, rate limit, or server error)
+export const aiErrorMessage = (err, fallback = 'Something went wrong. Please try again.') => {
+  const status = err?.response?.status;
+  if (status === 401) return 'Log in (it’s free) to use the AI helpers.';
+  if (status === 429) return 'You’ve asked a lot of questions this hour. Take a break and try again later!';
+  return err?.response?.data?.error || fallback;
+};
+
+// Revoke the refresh token on the server (best effort: the user is logged out locally anyway)
+export const logoutOnServer = async (refresh) => {
+  if (!refresh) return;
+  try {
+    await api.post('auth/logout/', { refresh });
+  } catch {
+    // token already expired or the server is unreachable
+  }
+};
+
 export const generateBlueprint = async (prompt) => {
   const { data } = await api.post('ai/architect/', { prompt });
   return data;

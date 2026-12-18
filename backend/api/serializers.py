@@ -98,11 +98,12 @@ class CapstoneSubmissionSerializer(serializers.ModelSerializer):
     class Meta:
         model = CapstoneSubmission
         fields = [
-            'id', 'user', 'username', 'domain', 'domain_name',
-            'github_url', 'status', 'ai_feedback', 'score', 'passed',
+            'id', 'user', 'username', 'domain', 'domain_name', 'kind',
+            'github_url', 'project_choice', 'project_title', 'answers', 'review',
+            'status', 'ai_feedback', 'score', 'passed', 'reward',
             'created_at', 'updated_at'
         ]
-        read_only_fields = ['status', 'ai_feedback', 'score', 'passed', 'user']
+        read_only_fields = ['kind', 'review', 'status', 'ai_feedback', 'score', 'passed', 'reward', 'user']
 
 
 class UserProfileSerializer(serializers.ModelSerializer):

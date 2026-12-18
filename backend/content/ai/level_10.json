@@ -7,88 +7,34 @@
   },
   "level": {
     "number": 10,
-    "title": "The Capstone",
-    "description": "The Boss Arena. Plan, build and ship a real AI project to GitHub — then let the AI evaluator grade it for your certificate.",
-    "quiz_data": [
-      {
-        "question": "What is the purpose of the AI Capstone Project?",
-        "options": [
-          "To learn SQL",
-          "To combine everything you've learned into building a real ML model",
-          "To write an essay",
-          "To take a nap"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "Which of these steps comes FIRST in an ML pipeline?",
-        "options": [
-          "Deploying the model",
-          "Training the model",
-          "Data Collection and Cleaning",
-          "Evaluating accuracy"
-        ],
-        "correct_index": 2
-      },
-      {
-        "question": "What is 'Overfitting'?",
-        "options": [
-          "When the AI model is too large for the hard drive",
-          "When the model memorizes the training data but fails on new, unseen data",
-          "When the AI gets too hot",
-          "When there is too much data"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "Why do we split data into 'Training' and 'Testing' sets?",
-        "options": [
-          "To save space",
-          "To evaluate the model on data it hasn't seen before",
-          "To make it run faster",
-          "Because the computer can't hold it all"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What does deploying a model mean?",
-        "options": [
-          "Deleting it",
-          "Making it available for real-world use via an API or app",
-          "Printing the code",
-          "Sending it to a database"
-        ],
-        "correct_index": 1
-      }
-    ]
+    "title": "Capstone: Build an AI Helper",
+    "description": "Plan, build, test and improve your own image AI, then explain it and earn your certificate with 2 stars and a wish from Beta.",
+    "quiz_data": []
   },
   "lessons": [
     {
       "order": 1,
-      "title": "Building an AI Script",
-      "content_md": "# The Capstone Project 🏆\n\nYou've learned how AI works. Now it's time to actually use it. We are going to write a Python script that calls a real AI API (like Google Gemini or OpenAI) and push the code to GitHub.\n\n## Step 1: Get Your API Key\n\nFirst, you need an **API Key**. This is a secret password that allows your code to talk to the AI provider's servers. Go to the provider's developer console and generate a free API key.\n\n<flipcard front=\"🔑 What is an API Key?\" back=\"A unique string of characters used to authenticate your script so the AI provider knows who is making the request.\"></flipcard>\n\n## Step 2: Write the Python Code\n\nCreate a new file called `ai_assistant.py` and install the provider's Python library (e.g., `pip install google-genai`).\n\nWrite a simple script that asks the AI a question:\n\n```python\nimport os\nfrom google import genai\n\nclient = genai.Client(api_key=os.environ.get(\"GEMINI_API_KEY\"))\n\nresponse = client.models.generate_content(\n    model='gemini-2.5-flash',\n    contents='Explain Quantum Computing to a 5 year old.',\n)\n\nprint(response.text)\n```\n\n## Step 3: Secure Your Key\n\n**NEVER** paste your API key directly into your code if you are going to put it on the internet. Hackers will steal it. Instead, save it as an Environment Variable on your computer.\n\n<flipcard front=\"🛑 What happens if I put my API Key on GitHub?\" back=\"Bots constantly scan GitHub for exposed keys. They will steal yours and run up thousands of dollars in server charges on your account!\"></flipcard>\n\n## Step 4: Push to GitHub\n\nInitialize a git repository, commit your code, and push it to your GitHub profile to show the world what you've built!\n\n<flipcard front=\"➡️ What's next?\" back=\"This script is your warm-up. In the next two lessons you'll plan a full capstone and submit it to the AI evaluator to earn your certificate.\"></flipcard>",
-      "xp_reward": 100,
-      "coins_reward": 100,
-      "is_mandatory": true,
-      "illustration_url": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80"
+      "title": "Choose Your AI Project",
+      "content_md": "# Choose Your AI Project 🤖\n\n<buddy mood=\"wow\">You made it to Level 10! This is where you become a real AI builder. You'll plan, build and test your own AI, then show it off.</buddy>\n\nPick **one** project:\n\n- ♻️ **Recycling Sorter**: tells a can, a bottle and paper apart\n- ✊ **Rock-Paper-Scissors Referee**: recognises the three hand signs\n- 🐾 **Pet Spotter**: tells when your pet (or a toy!) is in view\n- 💡 **My own idea**: anything your webcam can learn to recognise\n\n<!-- step -->\n\n## Plan it like a pro 📋\n\nEvery great project starts with a plan. Answer these on paper:\n\n1. 🎯 **What will my AI recognise?**\n2. 🗂️ **What are my classes?** (Don't forget a **nothing** class!)\n3. 📸 **How will I add variety?** Angles, light, backgrounds\n4. 🧪 **How will I test it?** With examples it has never seen\n\n<quickcheck question=\"Why add a nothing class to your project?\" options=\"It looks nicer|So the AI has a sensible answer when none of the objects are there|Teachable Machine needs exactly 4 classes|To make training slower\" answer=\"1\" explain=\"Without a nothing class, the AI must pick one of the objects, even when the camera sees only a wall.\"></quickcheck>\n\n<!-- step -->\n\n## Plan check ✅\n\n<sortbins prompt=\"Which plans would help your AI project, and which would cause trouble?\" bins=\"Good plan ✅|Trouble ahead ⚠️\" items=\"Record each class in different light::0|Use only 5 examples per class::1|Test with objects it has never seen::0|Pick two classes that look almost identical::1|Add a nothing class::0|Record everything against the same wall::1\" explain=\"Variety, enough examples, a nothing class and fair testing make a strong AI project.\"></sortbins>",
+      "xp_reward": 30,
+      "coins_reward": 10,
+      "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "Plan Your AI Capstone",
-      "content_md": "# Plan Your AI Capstone 🗺️\n\nA great capstone is **small, finished and well explained** — not huge and half-built. Spend an hour planning before you write code.\n\n## Pick a Project You Can Finish in a Week\n\n| Idea | What it shows |\n|------|---------------|\n| **Smart study assistant** (LLM API + a system prompt + chat history) | Prompting, API use, secure keys |\n| **Document Q&A** (chunk PDFs, embed them, retrieve, answer with citations) | RAG, embeddings, grounding |\n| **Image classifier** (fine-tune a pre-trained CNN on your own photos) | Transfer learning, evaluation |\n| **Review sentiment API** (train a model, serve it with FastAPI) | NLP, MLOps |\n\n## Write a One-Paragraph Brief\n\n> **Problem:** Students waste time searching long PDFs for answers.\n> **Users:** First-year college students.\n> **Solution:** A CLI that answers questions about a PDF and cites the page.\n> **Success looks like:** Correct, cited answers for 8 of my 10 test questions.\n\n<flipcard front=\"🎯 Why define 'success' before building?\" back=\"A measurable goal (like 8/10 correct test questions) tells you when you're done and gives the AI reviewer something concrete to check your results against.\"></flipcard>\n\n## Start With a Baseline\n\nBefore anything clever, build the **simplest version that works end to end** — a keyword search, a plain prompt, or a logistic regression. Then improve and **measure** the improvement against it.\n\n## Plan Your Repository\n\n```text\nmy-ai-capstone/\n├── README.md            # problem, how to run, results\n├── requirements.txt     # pinned dependencies\n├── .env.example         # names of required secrets (no real values!)\n├── .gitignore           # .env, venv/, large data files\n├── src/\n│   ├── main.py          # entry point\n│   └── ...\n├── tests/\n│   └── test_main.py     # a few small tests\n└── eval/\n    └── questions.csv    # your test set + expected answers\n```\n\n## Milestones\n\n1. **Day 1–2:** Baseline running end to end.\n2. **Day 3–4:** Core feature working on your test set.\n3. **Day 5:** Measure results and fix the worst failures.\n4. **Day 6:** README, cleanup, tests.\n5. **Day 7:** Submit!\n",
+      "title": "Build It, Step by Step",
+      "content_md": "# Build It, Step by Step 🛠️\n\n<buddy mood=\"happy\">Time to build! Ask a grown-up before using the webcam, and only record people who say it's OK.</buddy>\n\n<tryit title=\"Step 1: Collect\">Open Teachable Machine (teachablemachine.withgoogle.com) and start an **Image Project**. Name your classes, then record at least **50 examples** for each one. Move things around, try different light, and change the background.</tryit>\n\n<tryit title=\"Step 2: Train\">Click **Train Model** and wait for it to finish. Don't close the tab while it trains!</tryit>\n\n<!-- step -->\n\n## Test like a scientist 🧪\n\n<tryit title=\"Step 3: Test and score\">Test each class **10 times** with new positions or new objects. Count how many it gets right. Write your score down, like *26 out of 30*.</tryit>\n\n<tryit title=\"Step 4: Improve\">Find the class it gets wrong most often. Add more varied examples for it, train again, and test again. Did your score go up? Write down both scores!</tryit>\n\n<quickcheck question=\"Your AI mixes up cans and bottles in dim light. What's the best fix?\" options=\"Delete the bottle class|Add more can and bottle examples recorded in dim light|Make the webcam smaller|Give up\" answer=\"1\" explain=\"The AI needs examples of the tricky situation so it can learn from it.\"></quickcheck>\n\n<!-- step -->\n\n## Think about fairness 💜\n\n<flipcard front=\"🤔 Could your AI work better for some people than others?\" back=\"Maybe! If you only recorded your own hands, it might struggle with other hands. Recording a mix of hands, with permission, makes it fairer.\"></flipcard>\n\n<pickword sentence=\"Testing with examples the AI has never seen shows if it really ___.\" options=\"learned|slept|shrank\" answer=\"0\"></pickword>",
       "xp_reward": 30,
-      "coins_reward": 20,
-      "is_mandatory": true,
-      "lesson_type": "theory"
+      "coins_reward": 10,
+      "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Ship It: Submission Checklist",
-      "content_md": "# Ship It: Submission Checklist 🚀\n\nThe **AI Capstone Evaluator** below reads your public GitHub repository — your code, README and config files — and grades it out of 100. **60 or more passes** and completes the track: you earn **+500 XP** and a shareable **certificate**. 🎓\n\n## What the Reviewer Looks For\n\n| Area | What earns points |\n|------|-------------------|\n| **It works** | A clear entry point, the core feature implemented, sensible error handling |\n| **AI concepts** | The right technique for the problem, applied the way this track taught it |\n| **Evaluation** | You measured results — a test set, metrics, or example outputs |\n| **Code quality** | Readable names, small functions, no dead code |\n| **Documentation** | A README someone else could follow |\n| **Security** | No API keys or passwords in the code |\n\n## README Template\n\n```markdown\n# Study Buddy — PDF Q&A with citations\n\n## Problem\nStudents waste time searching long PDFs for answers.\n\n## How it works\n1. Splits the PDF into chunks and embeds them.\n2. Retrieves the 4 most relevant chunks for each question.\n3. Asks the LLM to answer only from those chunks, citing page numbers.\n\n## Run it\npip install -r requirements.txt\ncp .env.example .env   # add your GEMINI_API_KEY\npython src/main.py notes.pdf\n\n## Results\n8/10 test questions answered correctly with valid citations (see eval/).\n\n## What I'd improve next\nBetter chunking for tables; caching embeddings.\n```\n\n## Final Checklist ✅\n\n- [ ] Repository is **public** on GitHub\n- [ ] `README.md` explains the problem, how to run it and your results\n- [ ] `requirements.txt` lists every dependency\n- [ ] **No secrets committed** — `.env` is in `.gitignore`; only `.env.example` is pushed\n- [ ] Large datasets are **not** committed — include a small sample or a download script\n- [ ] Code runs from a fresh clone by following your README\n\n<flipcard front=\"🔑 You accidentally committed an API key. What now?\" back=\"Revoke (delete) the key in the provider's console immediately and create a new one. Deleting the file in a later commit is not enough — the key is still in your git history.\"></flipcard>\n\n## Submit 👇\n\nPaste your repository URL into the evaluator below. Didn't pass? Read the feedback, improve your repo and submit again — your best attempt counts.\n",
-      "xp_reward": 30,
-      "coins_reward": 20,
-      "is_mandatory": true,
-      "lesson_type": "theory"
+      "title": "Show What You Made",
+      "content_md": "# Show What You Made 🌟\n\n<buddy mood=\"wow\">You built a real AI! Now explain it, just like engineers do when they share their work.</buddy>\n\nGet your notes ready. The project form will ask you:\n\n1. 🎯 **What does your AI recognise, and what are its classes?**\n2. 📸 **How did you collect your examples, and how did you add variety?**\n3. 🧪 **How did you test it? What went wrong, and what did you change?** Include your scores!\n4. 💜 **Who could your AI help, and how would you make it fair and safe?**\n\nTip: real numbers make your answers shine, like *My score went from 21 out of 30 to 27 out of 30.*\n\n<!-- step -->\n\n<buddy mood=\"think\">Keep it safe: don't write your full name, school, address or anyone else's personal details in your answers.</buddy>\n\n<buddy mood=\"cheer\">When you're ready, scroll down to the **project form**. Answer the 4 questions in your own words. Beta will read your answers and send you **2 stars and a wish**: two things you did brilliantly, and one idea to try next. Then you get your certificate! 🎓</buddy>",
+      "xp_reward": 40,
+      "coins_reward": 15,
+      "is_mandatory": true
     }
   ]
 }

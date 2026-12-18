@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Zap, Check, Loader, AlertCircle } from 'lucide-react';
-import { extractVideoKnowledge } from '../../services/api';
+import { extractVideoKnowledge, aiErrorMessage } from '../../services/api';
 
 // ── Stepper Steps ───────────────────────────────────────────────────────
 const STEPS = [
@@ -43,7 +43,7 @@ export default function SynapseEngine({ videoUrl }) {
       setPhase('results');
     } catch (err) {
       console.error(err);
-      setErrorMsg(err.response?.data?.error || 'Failed to extract quiz.');
+      setErrorMsg(aiErrorMessage(err, 'Failed to extract quiz.'));
       setPhase('idle');
     }
   }, [videoUrl]);

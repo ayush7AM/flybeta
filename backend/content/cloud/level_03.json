@@ -7,56 +7,56 @@
   },
   "level": {
     "number": 3,
-    "title": "Compute & Virtual Machines",
-    "description": "Spin up, configure, and optimize virtual machines — the backbone of cloud infrastructure that powers everything from web servers to GPU training clusters.",
+    "title": "Storing Stuff in the Cloud",
+    "description": "Measure data in bytes, megabytes and gigabytes, keep your work safe with backups and syncing, and share files with the right permissions.",
     "quiz_data": [
       {
-        "question": "EC2, Compute Engine and Azure VMs are all…",
+        "question": "Which is the biggest?",
         "options": [
-          "Databases",
-          "Virtual machines you rent by the second or hour",
-          "Object storage buckets",
-          "Serverless functions"
-        ],
-        "correct_index": 1
-      },
-      {
-        "question": "What is a machine image (such as an AMI)?",
-        "options": [
-          "A screenshot of the console",
-          "A billing report",
-          "A template containing an OS and software, used to launch identical VMs",
-          "A firewall rule"
+          "Kilobyte",
+          "Megabyte",
+          "Terabyte",
+          "Gigabyte"
         ],
         "correct_index": 2
       },
       {
-        "question": "Which pricing option is cheapest for fault-tolerant batch jobs that can be interrupted?",
+        "question": "About how big is one phone photo?",
         "options": [
-          "On-demand",
-          "Dedicated hosts",
-          "Reserved instances",
-          "Spot instances"
+          "A few bytes",
+          "A few megabytes",
+          "A few terabytes",
+          "Zero"
         ],
-        "correct_index": 3
+        "correct_index": 1
       },
       {
-        "question": "Reserved instances are the best fit for…",
+        "question": "What is a backup?",
         "options": [
-          "Steady, predictable workloads you can commit to for 1–3 years",
-          "Jobs that run once for 5 minutes",
-          "Experiments you might cancel tomorrow",
-          "Workloads that tolerate interruptions"
+          "An extra safety copy of your files",
+          "A broken computer",
+          "A type of password",
+          "A slow internet connection"
         ],
         "correct_index": 0
       },
       {
-        "question": "What is an SSH key pair used for?",
+        "question": "You want your class to add slides to your slideshow. Which permission should you give?",
         "options": [
-          "Encrypting S3 buckets",
-          "Logging in to a Linux server securely with a private key instead of a password",
-          "Paying the cloud bill",
-          "Creating DNS records"
+          "Can view",
+          "No access",
+          "Can comment only",
+          "Can edit"
+        ],
+        "correct_index": 3
+      },
+      {
+        "question": "Why is sharing with 'anyone with the link' risky for private files?",
+        "options": [
+          "Links stop working",
+          "The link can be passed on to anyone",
+          "It deletes the file",
+          "It costs money"
         ],
         "correct_index": 1
       }
@@ -65,33 +65,33 @@
   "lessons": [
     {
       "order": 1,
-      "title": "EC2, Compute Engine & Azure VMs",
-      "content_md": "# EC2, Compute Engine & Azure VMs\n\nVirtual Machines (VMs) are the workhorse of cloud computing. Every major provider offers on-demand, remotely accessible VMs that you can launch in seconds.\n\n## Core Concepts\n\nA cloud VM is a software-emulated computer running on shared physical hardware. You get:\n- A virtual CPU (vCPU)\n- RAM\n- Storage (ephemeral or persistent)\n- A network interface with an IP address\n- An operating system of your choice\n\n## Provider Comparison\n\n| Feature | AWS EC2 | GCP Compute Engine | Azure VMs |\n|---------|---------|-------------------|----------|\n| Launch time | ~60s | ~30s | ~60s |\n| Custom machine types | No (fixed families) | Yes (any vCPU/RAM combo) | Limited |\n| Live migration | Limited | Yes (default) | Yes |\n| GPU support | P4, G5, Inf2 | A100, T4, L4 | A100, T4 |\n| Free tier | t2.micro (750h/mo) | e2-micro (always free) | B1s (750h/mo) |\n\n## Instance Families\n\nProviders organize VMs into families optimized for different workloads:\n\n| Family | Optimized For | Example Use Case |\n|--------|--------------|------------------|\n| General Purpose | Balanced CPU/RAM | Web servers, dev environments |\n| Compute Optimized | High CPU | Batch processing, gaming servers |\n| Memory Optimized | High RAM | In-memory databases, caching |\n| Storage Optimized | High I/O | Data warehouses, log processing |\n| Accelerated (GPU) | ML/Graphics | Model training, video rendering |\n\n## Launching an EC2 Instance (CLI)\n\n```bash\n# Launch a t3.micro instance with Amazon Linux 2\naws ec2 run-instances \\\n  --image-id ami-0c55b159cbfafe1f0 \\\n  --instance-type t3.micro \\\n  --key-name my-key-pair \\\n  --security-group-ids sg-abc123 \\\n  --subnet-id subnet-xyz789 \\\n  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=MyServer}]'\n```\n\n## Launching on GCP (gcloud)\n\n```bash\ngcloud compute instances create my-server \\\n  --zone=us-central1-a \\\n  --machine-type=e2-medium \\\n  --image-family=ubuntu-2204-lts \\\n  --image-project=ubuntu-os-cloud \\\n  --boot-disk-size=20GB\n```\n\n## Key Takeaway\n\nChoosing the right instance type is an art. Over-provisioning wastes money; under-provisioning causes outages. Start small, monitor metrics, and right-size iteratively.",
+      "title": "Bits and Bytes",
+      "content_md": "# Bits and Bytes 💾\n\n<buddy mood=\"think\">How do we measure how much space a photo or a game needs? With **bytes**!</buddy>\n\nComputers store everything as tiny on/off switches called **bits**: a 1 or a 0. Eight bits make one **byte**, roughly enough for one letter.\n\nThen the sizes grow, each about **1,000 times** bigger than the last:\n\n- 🔤 **Byte (B)**: about one letter\n- 📄 **Kilobyte (KB)**: about one short page of text\n- 📸 **Megabyte (MB)**: one photo is a few MB\n- 🎬 **Gigabyte (GB)**: a full movie can be a few GB\n- 🏢 **Terabyte (TB)**: hundreds of movies\n\n<!-- step -->\n\n## Smallest to biggest 📏\n\n<sortit prompt=\"Put the storage sizes in order, from smallest to biggest.\" items=\"Byte|Kilobyte|Megabyte|Gigabyte|Terabyte\" hint=\"Kilo, mega, giga, tera: each about 1,000 times bigger.\" explain=\"Byte, KB, MB, GB, TB. Each step is about 1,000 times bigger than the last.\"></sortit>\n\n<!-- step -->\n\n## 🎬 Watch and learn\n\nWant to see this level's big idea in action? Here's a short video. It's optional, and you can always find it again in **Vision**.\n\n<watch id=\"USCBCmwMCDA\"></watch>\n\n<!-- step -->\n\n## How big is it? 🤔\n\n<sortbins prompt=\"About how much space does each one take?\" bins=\"Kilobytes 📄|Megabytes 📸|Gigabytes 🎬\" items=\"A short text message::0|A phone photo::1|A full-length movie::2|A song::1|A big video game::2|A short note::0\" explain=\"Text is tiny, photos and songs are a few MB, and movies and games are GB.\"></sortbins>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 2,
-      "title": "AMIs, Images & Machine Templates",
-      "content_md": "# AMIs, Images & Machine Templates\n\nEvery VM boots from a **machine image** — a snapshot of an operating system plus any pre-installed software. Understanding images is key to reproducible infrastructure.\n\n## What's in an Image?\n\n```\nMachine Image\n├── Operating System (Ubuntu, Amazon Linux, Windows)\n├── Pre-installed packages (Python, Docker, NGINX)\n├── Configuration files\n├── Application code (optional)\n└── Boot scripts\n```\n\n## Provider Terminology\n\n| Provider | Term | Example |\n|----------|------|---------|\n| AWS | AMI (Amazon Machine Image) | ami-0c55b159cbfafe1f0 |\n| GCP | Image / Image Family | ubuntu-2204-lts |\n| Azure | VM Image / Shared Image Gallery | Canonical:UbuntuServer:22.04 |\n\n## Using Public Images\n\nAll providers maintain catalogs of official, pre-built images:\n\n```bash\n# AWS: Find the latest Amazon Linux 2 AMI\naws ec2 describe-images \\\n  --owners amazon \\\n  --filters 'Name=name,Values=amzn2-ami-hvm-*-x86_64-gp2' \\\n  --query 'sort_by(Images,&CreationDate)[-1].ImageId' \\\n  --output text\n\n# GCP: List available image families\ngcloud compute images list --filter=\"family:ubuntu\"\n```\n\n## Creating Custom Images\n\nThe real power is building your own images with your stack pre-installed:\n\n```bash\n# AWS: Create AMI from a running instance\naws ec2 create-image \\\n  --instance-id i-abc123 \\\n  --name \"my-app-v2.1\" \\\n  --description \"Python 3.11 + NGINX + App Code\"\n\n# GCP: Create image from a disk\ngcloud compute images create my-app-image \\\n  --source-disk=my-instance \\\n  --source-disk-zone=us-central1-a\n```\n\n## The Golden Image Pattern\n\n```\n1. Launch base OS image\n2. Install all dependencies (packages, runtimes, agents)\n3. Harden security (disable root, configure firewall)\n4. Test thoroughly\n5. Create image snapshot → \"Golden Image\"\n6. All future instances launch from this image\n```\n\n**Benefits:**\n- Consistent environments across dev, staging, production\n- Faster boot times (no install scripts needed)\n- Reduced configuration drift\n\n## Image Builders\n\nFor production, automate image creation:\n\n| Tool | Provider |\n|------|----------|\n| Packer (HashiCorp) | Multi-cloud |\n| EC2 Image Builder | AWS |\n| Cloud Build | GCP |\n\n```hcl\n# Packer template (simplified)\nsource \"amazon-ebs\" \"base\" {\n  ami_name      = \"my-app-{{timestamp}}\"\n  instance_type = \"t3.micro\"\n  source_ami    = \"ami-0c55b159cbfafe1f0\"\n}\n\nbuild {\n  provisioner \"shell\" {\n    inline = [\n      \"sudo apt-get update\",\n      \"sudo apt-get install -y python3 nginx\"\n    ]\n  }\n}\n```",
+      "title": "Backups Save the Day",
+      "content_md": "# Backups Save the Day 🛟\n\n<buddy mood=\"oops\">Imagine spending weeks on a drawing and then your laptop breaks. Nooo! That's why we make **backups**.</buddy>\n\nA **backup** is an extra copy of your files, kept somewhere else. Cloud services make backups automatically, and big companies even keep copies in **different data centres**, in case one has a flood or power cut.\n\nA good rule people use is to keep at least **3 copies**, in **2 different kinds of places**, with **1 far away**, like in the cloud.\n\n<!-- step -->\n\n## Sync: same thing, everywhere 🔄\n\n**Syncing** means keeping your files the same on all your devices. Change a document on your laptop, and the cloud updates the copy on your tablet too.\n\n<flipcard front=\"🤔 What's the difference between a backup and syncing?\" back=\"A backup is a safety copy kept in case something goes wrong. Syncing keeps the same latest version on all your devices. Careful: if you delete a synced file, it can disappear everywhere!\"></flipcard>\n\n<quickcheck question=\"Your laptop breaks. Which plan keeps your project safest?\" options=\"Only one copy on the laptop|Copies on the laptop, a USB stick and the cloud|Copies on two folders of the same laptop|Writing the file name on paper\" answer=\"1\" explain=\"Copies in different places mean one broken device can't wipe out your work.\"></quickcheck>\n\n<!-- step -->\n\n## Quick check ⚡\n\n<pickword sentence=\"An extra safety copy of your files is called a ___.\" options=\"backup|backpack|backflip\" answer=\"0\"></pickword>",
       "xp_reward": 15,
       "coins_reward": 5,
       "is_mandatory": true
     },
     {
       "order": 3,
-      "title": "Pricing Models: On-Demand, Reserved & Spot",
-      "content_md": "# Pricing Models: On-Demand, Reserved & Spot\n\nCompute is typically the largest line item on a cloud bill. Understanding pricing models can save 60-90% on your infrastructure costs.\n\n## On-Demand Instances\n\nPay by the second (or hour) with no commitment.\n\n```\nCost = hours_running × hourly_rate\n```\n\n| Instance | On-Demand/hr (us-east-1) |\n|----------|-------------------------|\n| t3.micro | $0.0104 |\n| m5.large | $0.096 |\n| c5.2xlarge | $0.340 |\n| p3.2xlarge (GPU) | $3.06 |\n\n**Best for:** Development, unpredictable workloads, short-lived tasks.\n\n## Reserved Instances / Committed Use\n\nCommit to 1 or 3 years in exchange for significant discounts.\n\n| Commitment | Discount vs On-Demand |\n|------------|----------------------|\n| 1 year, no upfront | ~30-40% |\n| 1 year, all upfront | ~40-50% |\n| 3 year, all upfront | ~60-72% |\n\n```bash\n# AWS: Purchase a reserved instance\naws ec2 purchase-reserved-instances-offering \\\n  --reserved-instances-offering-id offering-id \\\n  --instance-count 1\n```\n\n**Best for:** Steady-state production workloads that run 24/7.\n\n## Spot Instances (Preemptible VMs)\n\nUse **spare cloud capacity** at massive discounts — but the provider can reclaim your instance with 2 minutes notice.\n\n| Provider | Term | Discount |\n|----------|------|----------|\n| AWS | Spot Instances | Up to 90% off |\n| GCP | Preemptible / Spot VMs | Up to 91% off |\n| Azure | Spot VMs | Up to 90% off |\n\n```bash\n# AWS: Request a spot instance\naws ec2 run-instances \\\n  --instance-type c5.xlarge \\\n  --instance-market-options 'MarketType=spot,SpotOptions={MaxPrice=0.08}'\n```\n\n**Best for:** Batch processing, CI/CD, ML training, fault-tolerant workloads.\n\n**Not suitable for:** Databases, user-facing servers, anything that can't handle interruption.\n\n## Cost Optimization Strategies\n\n| Strategy | Savings | Effort |\n|----------|---------|--------|\n| Right-size instances | 20-40% | Low |\n| Spot for batch jobs | 60-90% | Medium |\n| Reserved for baseline | 30-72% | Low |\n| Schedule dev instances off at night | 65% | Low |\n| Use ARM instances (Graviton/Tau) | 20-40% | Low |\n\n## The Hybrid Approach\n\n```\nProduction baseline:  Reserved Instances (predictable cost)\nPeak traffic:         On-Demand Auto Scaling (handles spikes)\nBatch processing:     Spot Instances (massive savings)\nDev/Test:             Spot + scheduled stop (minimal waste)\n```\n\nThis combination typically reduces compute costs by 50-70% compared to pure on-demand.",
-      "xp_reward": 15,
-      "coins_reward": 5,
+      "title": "Sharing and Permissions",
+      "content_md": "# Sharing and Permissions 🔑\n\n<buddy mood=\"happy\">The cloud makes sharing easy. But you get to decide **who** can see your stuff, and **what** they can do with it!</buddy>\n\nWhen you share a cloud file, you usually choose a **permission**:\n\n- 👀 **Can view**: they can look, but not change anything\n- 💬 **Can comment**: they can leave notes\n- ✏️ **Can edit**: they can change the file\n\nAnd you choose **who**: only certain people, or **anyone with the link**. A link can be passed on to anyone, so be careful!\n\n<!-- step -->\n\n## Pick the right permission 🎯\n\n<sortbins prompt=\"What permission makes the most sense?\" bins=\"Can view 👀|Can edit ✏️\" items=\"Showing grandma your holiday photos::0|A group project your team writes together::1|Sharing a finished poster with your class::0|A shared shopping list the family adds to::1|Showing a story to a friend who should just read it::0|A class slideshow where everyone adds a slide::1\" hint=\"Should they just look, or also change it?\" explain=\"Use view when people should just look, and edit when they need to work on it with you.\"></sortbins>\n\n<!-- step -->\n\n## Safe sharing ✅\n\n<quickcheck question=\"You share a file with 'anyone with the link'. Who can open it?\" options=\"Only you|Only your best friend|Anyone who gets the link, even if it's passed on|Nobody\" answer=\"2\" explain=\"Links can be forwarded. Share private things only with specific people.\"></quickcheck>",
+      "xp_reward": 20,
+      "coins_reward": 10,
       "is_mandatory": true
     },
     {
       "order": 4,
-      "title": "Hands-On: SSH into a Cloud Server",
-      "content_md": "# Hands-On: SSH into a Cloud Server\n\nLet's connect to a remote cloud server — the most fundamental skill in cloud operations.\n\n## Step 1: Generate an SSH Key Pair\n\nSSH keys replace passwords with cryptographic authentication. You get a **private key** (keep secret) and a **public key** (upload to the cloud).\n\n```bash\n# Generate an Ed25519 key pair (modern, secure)\nssh-keygen -t ed25519 -C \"your_email@example.com\"\n\n# You'll get two files:\n# ~/.ssh/id_ed25519       ← Private key (NEVER share)\n# ~/.ssh/id_ed25519.pub   ← Public key (upload to cloud)\n```\n\n## Step 2: Upload Your Public Key\n\n```bash\n# AWS: Import key pair\naws ec2 import-key-pair \\\n  --key-name my-key \\\n  --public-key-material fileb://~/.ssh/id_ed25519.pub\n\n# GCP: Add to project metadata\ngcloud compute project-info add-metadata \\\n  --metadata-from-file ssh-keys=~/.ssh/id_ed25519.pub\n```\n\n## Step 3: Connect via SSH\n\n```bash\n# Basic SSH connection\nssh -i ~/.ssh/id_ed25519 ubuntu@<PUBLIC_IP>\n\n# GCP shortcut (handles keys automatically)\ngcloud compute ssh my-instance --zone=us-central1-a\n\n# AWS Systems Manager (no SSH key needed)\naws ssm start-session --target i-abc123\n```\n\n## Step 4: Secure Your Connection\n\n### SSH Config File (~/.ssh/config)\n\nAvoid typing long commands every time:\n\n```\nHost my-server\n  HostName 54.123.45.67\n  User ubuntu\n  IdentityFile ~/.ssh/id_ed25519\n  Port 22\n  ServerAliveInterval 60\n```\n\nNow just type: `ssh my-server`\n\n## Common Operations Once Connected\n\n```bash\n# Check system resources\nfree -h              # Memory\ndf -h                # Disk space\nnproc                # CPU cores\nuname -a             # Kernel info\n\n# Install software\nsudo apt update && sudo apt install -y nginx\n\n# Check running services\nsystemctl status nginx\n\n# View logs\nsudo journalctl -u nginx -f\n\n# Transfer files (from your local machine)\nscp -i ~/.ssh/id_ed25519 ./app.tar.gz ubuntu@54.123.45.67:~/\n```\n\n## Security Best Practices\n\n| Practice | Why |\n|----------|-----|\n| Disable password auth | Prevents brute-force attacks |\n| Use key-based auth only | Cryptographically secure |\n| Change default SSH port | Reduces automated scanning |\n| Use a bastion/jump host | Single entry point to private network |\n| Enable fail2ban | Auto-blocks repeated failed logins |\n| Keep OS updated | Patches known vulnerabilities |\n\n```bash\n# Disable password auth in sshd_config\nsudo sed -i 's/PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config\nsudo systemctl restart sshd\n```\n\n## Windows: RDP Access\n\nFor Windows VMs, use Remote Desktop Protocol (RDP) on port 3389 instead of SSH. The cloud console provides a password or RDP file for connection.",
-      "xp_reward": 20,
+      "title": "Bonus Mission: Storage Estimator!",
+      "content_md": "# ⭐ Bonus Mission: Storage Estimator!\n\n<buddy mood=\"happy\">Let's do some real cloud maths!</buddy>\n\n<tryit title=\"Mission: How much space?\">With a grown-up's permission, look at how many photos are on a family phone, say 2,000. If each photo is about **3 MB**, how much space is that? 2,000 times 3 MB = 6,000 MB, which is about **6 GB**. Try it with your family's real number!</tryit>\n\n<!-- step -->\n\n## Plan a backup 🛟\n\n<tryit title=\"Mission: Family backup plan\">Talk with your family: what files would you be sad to lose? Photos, drawings, schoolwork? Write a simple plan: what to back up, where (cloud, USB stick), and how often. Stick it on the fridge!</tryit>\n\n<quickcheck question=\"About how much is 6,000 MB?\" options=\"6 KB|6 GB|6 TB|6 bytes\" answer=\"1\" hint=\"About 1,000 MB make 1 GB.\" explain=\"About 1,000 MB is 1 GB, so 6,000 MB is about 6 GB.\"></quickcheck>\n\n<!-- step -->\n\n## Level 3 almost done! 🏁\n\n<pickword sentence=\"Keeping the same files on all your devices is called ___.\" options=\"syncing|sinking|singing\" answer=\"0\"></pickword>\n\n<buddy mood=\"cheer\">Boss Quiz time! 3 out of 5 unlocks Level 4: servers, the computers that never sleep. 🌙</buddy>",
+      "xp_reward": 25,
       "coins_reward": 10,
       "is_mandatory": false
     }

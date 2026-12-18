@@ -40,10 +40,10 @@ export default function FlipCard({ frontText, backText, image }) {
           className="flip-card-face flip-card-front flex flex-col items-center justify-center text-center h-full w-full p-6 sm:p-8"
           style={{
             background: '#FDE047',
-            border: '4px solid var(--color-ink, #111111)',
+            border: '4px solid #111111',
             boxShadow: flipped
-              ? '2px 2px 0px 0px var(--color-ink, #111111)'
-              : '6px 6px 0px 0px var(--color-ink, #111111)',
+              ? '2px 2px 0px 0px #111111'
+              : '6px 6px 0px 0px #111111',
           }}
         >
           {image && (
@@ -56,17 +56,17 @@ export default function FlipCard({ frontText, backText, image }) {
           )}
           <p
             className="text-sm sm:text-base font-bold leading-snug"
-            style={{ color: 'var(--color-ink, #111111)', fontFamily: 'var(--font-body)' }}
+            style={{ color: '#111111', fontFamily: 'var(--font-body)' }}
           >
             {frontText}
           </p>
           <span
             className="label-mono mt-4 inline-block"
             style={{
-              background: 'var(--color-ink, #111111)',
+              background: '#111111',
               color: '#FDE047',
               padding: '4px 12px',
-              border: '1px solid var(--color-ink, #111111)',
+              border: '1px solid #111111',
               fontSize: '10px',
             }}
           >
@@ -79,19 +79,19 @@ export default function FlipCard({ frontText, backText, image }) {
           className="flip-card-face flip-card-back flex flex-col items-center justify-center text-center h-full w-full p-6 sm:p-8 overflow-y-auto"
           style={{
             background: '#6EE7B7',
-            border: '4px solid var(--color-ink, #111111)',
+            border: '4px solid #111111',
             boxShadow: flipped
-              ? '6px 6px 0px 0px var(--color-ink, #111111)'
-              : '2px 2px 0px 0px var(--color-ink, #111111)',
+              ? '6px 6px 0px 0px #111111'
+              : '2px 2px 0px 0px #111111',
           }}
         >
           <span
             className="label-mono mb-3 inline-block"
             style={{
-              background: 'var(--color-ink, #111111)',
+              background: '#111111',
               color: '#6EE7B7',
               padding: '4px 12px',
-              border: '1px solid var(--color-ink, #111111)',
+              border: '1px solid #111111',
               fontSize: '10px',
             }}
           >
@@ -99,7 +99,7 @@ export default function FlipCard({ frontText, backText, image }) {
           </span>
           <p
             className="text-sm sm:text-base font-bold leading-snug"
-            style={{ color: 'var(--color-ink, #111111)', fontFamily: 'var(--font-body)' }}
+            style={{ color: '#111111', fontFamily: 'var(--font-body)' }}
           >
             {backText}
           </p>
