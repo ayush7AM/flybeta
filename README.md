@@ -54,7 +54,7 @@ flowchart LR
 | Frontend | React 19, React Router 7, Vite, Tailwind CSS 4 |
 | Backend | Django 5, Django REST Framework, Simple JWT |
 | Database | SQLite locally, Postgres in production |
-| AI | Google Gemini (model set by `GEMINI_MODEL`) |
+| AI | Google Gemini: `GEMINI_MODEL` for quizzes, labs and reviews; `GEMINI_FAST_MODEL` for chat and as the fallback when the main model is busy |
 | Monitoring | Sentry (optional), logs to stdout |
 
 ### Design decisions

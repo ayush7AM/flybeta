@@ -4,10 +4,11 @@ Uses the google-genai SDK with Structured Outputs, like api/ai_services.py.
 """
 from django.conf import settings
 from google import genai
+
+from learn.services import gemini
 from google.genai import types
 from pydantic import BaseModel, Field
 
-MODEL = settings.GEMINI_MODEL
 PASS_SCORE = 60
 
 SYSTEM_INSTRUCTION = (
@@ -40,9 +41,9 @@ def evaluate_code(domain_name, code_content):
         raise EvaluationError('GEMINI_API_KEY is not configured.')
 
     try:
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        response = client.models.generate_content(
-            model=MODEL,
+        client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options=gemini.HTTP_OPTIONS)
+        response = gemini.generate(
+            client,
             contents=f'Repository content:\n\n{code_content}',
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION.format(domain=domain_name),
@@ -109,9 +110,9 @@ def review_project(track_title, project_label, project_title, answers):
         f'Question: {a["question"]}\nAnswer: {a["answer"]}' for a in answers
     )
     try:
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        response = client.models.generate_content(
-            model=MODEL,
+        client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options=gemini.HTTP_OPTIONS)
+        response = gemini.generate(
+            client,
             contents=body,
             config=types.GenerateContentConfig(
                 system_instruction=PROJECT_INSTRUCTION.format(track=track_title, project=project_label),

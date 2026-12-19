@@ -243,3 +243,39 @@ class AIEvaluatorTests(TestCase):
     def test_missing_api_key_raises(self):
         with self.assertRaises(EvaluationError):
             evaluate_code('Cloud', 'print(1)')
+
+
+@override_settings(GEMINI_MODEL='main-model', GEMINI_FAST_MODEL='fast-model')
+class GeminiFallbackTests(TestCase):
+    """A busy main model falls back to the fast one; real mistakes don't."""
+
+    def fake_gemini(self, *outcomes):
+        from unittest.mock import MagicMock
+        client = MagicMock()
+        client.models.generate_content.side_effect = outcomes
+        return client
+
+    def models_called(self, client):
+        return [c.kwargs['model'] for c in client.models.generate_content.call_args_list]
+
+    def test_busy_main_model_falls_back(self):
+        from google.genai import errors
+        from learn.services import gemini
+        busy = errors.ServerError(503, {'error': {'message': 'high demand'}})
+        client = self.fake_gemini(busy, 'reply')
+        self.assertEqual(gemini.generate(client, contents='hi', config=None), 'reply')
+        self.assertEqual(self.models_called(client), ['main-model', 'fast-model'])
+
+    def test_bad_request_is_not_retried(self):
+        from google.genai import errors
+        from learn.services import gemini
+        client = self.fake_gemini(errors.ClientError(400, {'error': {'message': 'bad'}}))
+        with self.assertRaises(errors.ClientError):
+            gemini.generate(client, contents='hi', config=None)
+        self.assertEqual(self.models_called(client), ['main-model'])
+
+    def test_fast_requests_use_only_the_fast_model(self):
+        from learn.services import gemini
+        client = self.fake_gemini('reply')
+        gemini.generate(client, contents='hi', config=None, fast=True)
+        self.assertEqual(self.models_called(client), ['fast-model'])

@@ -22,7 +22,7 @@ from django.conf.urls.static import static
 import os
 
 # Admin lives at an unguessable path in production (set ADMIN_URL, e.g. "control-7f3a/")
-ADMIN_URL = os.environ.get('ADMIN_URL', 'admin/')
+ADMIN_URL = os.environ.get('ADMIN_URL') or 'admin/'  # an empty value must not put the admin at the site root
 
 urlpatterns = [
     path(ADMIN_URL, admin.site.urls),
