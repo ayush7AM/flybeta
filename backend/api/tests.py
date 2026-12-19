@@ -382,7 +382,7 @@ class FakeGenai:
         self.text = text
         self.models = self
 
-    def __call__(self, api_key):
+    def __call__(self, api_key, **kwargs):
         return self
 
     def generate_content(self, **kwargs):

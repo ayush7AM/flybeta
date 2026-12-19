@@ -41,7 +41,9 @@ ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(','
 
 # API Keys
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
-GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.6-flash')  # one place for every AI feature
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL') or 'gemini-3.6-flash'  # quizzes, labs, capstone reviews
+# Chat replies, and the fallback when GEMINI_MODEL is busy (see learn/services/gemini.py)
+GEMINI_FAST_MODEL = os.environ.get('GEMINI_FAST_MODEL') or 'gemini-3.5-flash-lite'
 GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN', '')
 
 
@@ -214,7 +216,7 @@ if not EMAIL_HOST_USER and DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # Public address of the React app, used in links inside emails
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+FRONTEND_URL = (os.environ.get('FRONTEND_URL') or 'http://localhost:5173').rstrip('/')
 
 # ---------------------------------------------------------------------------
 # CORS — allow all in development

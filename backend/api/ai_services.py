@@ -8,6 +8,8 @@ import json
 import logging
 from django.conf import settings
 from google import genai
+
+from learn.services import gemini
 from google.genai import types
 from pydantic import BaseModel, Field
 from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled, NoTranscriptFound
@@ -21,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Initialize the Gemini client
 # It automatically picks up GEMINI_API_KEY from the environment if present.
-client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+client = genai.Client(api_key=GEMINI_API_KEY, http_options=gemini.HTTP_OPTIONS) if GEMINI_API_KEY else None
 
 
 # ── Pydantic Schemas for Structured Output ───────────────────────────────
@@ -67,8 +69,8 @@ def generate_project_blueprint(prompt):
         raise ValueError("Missing API Key. The Project Architect cannot run.")
 
     try:
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
+        response = gemini.generate(
+            client,
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
@@ -100,8 +102,8 @@ def generate_code_review(code, language="python"):
     try:
         prompt = f"Review the following {language} code:\n\n{code}"
         
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
+        response = gemini.generate(
+            client,
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
@@ -145,8 +147,8 @@ def generate_video_quiz(video_id):
     prompt = f"Create a 3-question multiple-choice quiz based on this transcript:\n\n{raw_text}"
     
     try:
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
+        response = gemini.generate(
+            client,
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
@@ -206,13 +208,14 @@ def ask_oracle(message: str, history: list = None) -> str:
     )
 
     try:
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
+        response = gemini.generate(
+            client,
             contents=formatted_contents,
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction,
                 temperature=0.7,
             ),
+            fast=True,  # a chat reply should take seconds, not tens of seconds
         )
         return response.text
     except Exception as e:
