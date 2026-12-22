@@ -4,6 +4,7 @@ import { ChevronDown, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useStartTour } from '../tour/tour';
+import AvatarImage from '../ui/AvatarImage';
 import Logo from '../ui/Logo';
 import AuthModal from '../auth/AuthModal';
 
@@ -162,7 +163,7 @@ export default function Navbar() {
               title={displayName}
             >
               <span className="w-7 h-7 flex items-center justify-center border-2 border-ink bg-primary text-white font-black text-sm overflow-hidden">
-                {user.avatar ? <img src={user.avatar} alt="" className="w-full h-full object-cover" /> : initial}
+                <AvatarImage src={user.avatar} fallback={initial} />
               </span>
               <ChevronDown size={14} />
             </button>

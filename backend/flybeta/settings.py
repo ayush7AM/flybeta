@@ -202,7 +202,8 @@ SIMPLE_JWT = {
 
 
 # ---------------------------------------------------------------------------
-# Email — SMTP backend
+# Email — Brevo's web API if BREVO_API_KEY is set, otherwise SMTP.
+# Render's free plan blocks SMTP, so production there needs Brevo.
 # ---------------------------------------------------------------------------
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
@@ -210,9 +211,14 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-if not EMAIL_HOST_USER and DEBUG:
-    # No SMTP account configured locally: print emails to the console instead
+EMAIL_TIMEOUT = 15
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
+# The sender; with Brevo it must be an address verified in the Brevo account
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'accounts.email_backends.BrevoEmailBackend'
+elif not EMAIL_HOST_USER and DEBUG:
+    # No email account configured locally: print emails to the console instead
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # Public address of the React app, used in links inside emails
@@ -252,6 +258,8 @@ STORAGES = {
                     if not DEBUG else 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 }
 if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
+    from botocore.config import Config
+
     STORAGES['default'] = {'BACKEND': 'storages.backends.s3.S3Storage'}
     AWS_STORAGE_BUCKET_NAME = os.environ['AWS_STORAGE_BUCKET_NAME']
     AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL') or None
@@ -260,6 +268,20 @@ if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
     AWS_QUERYSTRING_AUTH = False  # avatars are public images
     AWS_S3_FILE_OVERWRITE = False
     AWS_DEFAULT_ACL = None
+    # Supabase and other S3 look-alikes need the bucket in the path, and don't
+    # all support the extra checksums that newer boto3 versions add
+    AWS_S3_CLIENT_CONFIG = Config(
+        signature_version='s3v4',
+        s3={'addressing_style': 'path'},
+        request_checksum_calculation='when_required',
+        response_checksum_validation='when_required',
+        connect_timeout=10,
+        read_timeout=20,
+    )
+
+# In production without a bucket, photos would vanish on the next deploy, so
+# uploads are refused with a clear message instead
+AVATAR_UPLOADS_ENABLED = DEBUG or bool(os.environ.get('AWS_STORAGE_BUCKET_NAME'))
 
 # Capstone grading: 'background' (thread pool, see api/grading.py) or 'inline'
 CAPSTONE_GRADING = os.environ.get('CAPSTONE_GRADING', 'background')

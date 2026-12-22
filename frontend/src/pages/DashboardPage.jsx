@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { updateActiveTheme } from '../services/api';
 import EditProfileModal from '../components/EditProfileModal';
+import AvatarImage from '../components/ui/AvatarImage';
 import { useStartTour } from '../components/tour/tour';
 import ActivityHeatmap from '../components/ActivityHeatmap';
 import StreakRestoreCard from '../components/StreakRestoreCard';
@@ -159,17 +160,15 @@ export default function DashboardPage() {
               boxShadow: 'var(--shadow-brutal-sm)',
             }}
           >
-            {profile?.avatar ? (
-              <img
-                src={profile.avatar}
-                alt="User avatar"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-3xl md:text-[2.5rem]">
-                {rankIcon}
-              </div>
-            )}
+            <AvatarImage
+              src={profile?.avatar}
+              alt="User avatar"
+              fallback={
+                <div className="w-full h-full flex items-center justify-center text-3xl md:text-[2.5rem]">
+                  {rankIcon}
+                </div>
+              }
+            />
           </div>
 
           {/* Identity */}

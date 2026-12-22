@@ -2,12 +2,14 @@ import json
 import tempfile
 from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
+from google.genai import types
 
 from learn.models import CapstoneSubmission, Domain, DomainProgress, Lesson, Level, LevelProgress
 from learn.services.ai_evaluator import EvaluationError, evaluate_code
@@ -221,7 +223,7 @@ class GitHubServiceTests(TestCase):
 class AIEvaluatorTests(TestCase):
     def grade_with(self, response_text):
         with patch('learn.services.ai_evaluator.genai.Client') as client:
-            client.return_value.models.generate_content.return_value.text = response_text
+            client.return_value.models.generate_content.return_value = SimpleNamespace(text=response_text)
             return evaluate_code('Cloud', 'print(1)')
 
     def test_pass_is_derived_from_score(self):
@@ -263,7 +265,7 @@ class GeminiFallbackTests(TestCase):
         from learn.services import gemini
         busy = errors.ServerError(503, {'error': {'message': 'high demand'}})
         client = self.fake_gemini(busy, 'reply')
-        self.assertEqual(gemini.generate(client, contents='hi', config=None), 'reply')
+        self.assertEqual(gemini.generate(client, contents='hi', config=types.GenerateContentConfig()), 'reply')
         self.assertEqual(self.models_called(client), ['main-model', 'fast-model'])
 
     def test_bad_request_is_not_retried(self):
@@ -271,11 +273,60 @@ class GeminiFallbackTests(TestCase):
         from learn.services import gemini
         client = self.fake_gemini(errors.ClientError(400, {'error': {'message': 'bad'}}))
         with self.assertRaises(errors.ClientError):
-            gemini.generate(client, contents='hi', config=None)
+            gemini.generate(client, contents='hi', config=types.GenerateContentConfig())
         self.assertEqual(self.models_called(client), ['main-model'])
 
     def test_fast_requests_use_only_the_fast_model(self):
         from learn.services import gemini
         client = self.fake_gemini('reply')
-        gemini.generate(client, contents='hi', config=None, fast=True)
+        gemini.generate(client, contents='hi', config=types.GenerateContentConfig(), fast=True)
         self.assertEqual(self.models_called(client), ['fast-model'])
+
+
+class SafetyFilterTests(SimpleTestCase):
+    """learn/services/safety.py: catches personal details without tripping on lesson talk."""
+
+    def test_finds_personal_details(self):
+        from learn.services.safety import find_personal_info
+        for text, label in [
+            ('mail me at kid.one@example.co.in', 'email address'),
+            ('my number is 9876543210', 'phone number'),
+            ('+91 98765-43210', 'phone number'),
+            ('call (555) 123-4567 now', 'phone number'),
+            ('+44 20 7946 0958', 'phone number'),
+            ('I live at 12 park road', 'home address'),
+            ('my address is Green Villas, Pune', 'home address'),
+            ('come to 221B Baker Street', 'home address'),
+        ]:
+            self.assertEqual(find_personal_info(text), [label], text)
+
+    def test_ordinary_questions_pass(self):
+        from learn.services.safety import find_personal_info
+        for text in [
+            'What is 3.14159265358979 times 2?', 'Sort 12, 45, 7, 100, 23456', 'Why is 192.168.0.1 an IP address?',
+            'My survey had 18 people in 2026-12-23', 'Count 10 9 8 7 6 5 4 3 2 1', 'I live in India',
+            '3 cars per lane on the road', 'The population is 1428627663', 'What does @property do?',
+        ]:
+            self.assertEqual(find_personal_info(text), [], text)
+
+    def test_filters_are_strict_and_a_block_is_reported(self):
+        from learn.services import gemini
+        sent = []
+
+        def client(**response):
+            def generate_content(**kwargs):
+                sent.append(kwargs)
+                return types.GenerateContentResponse(**response)
+            return SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+
+        config = types.GenerateContentConfig()
+        for blocked in [
+            {'candidates': [{'finish_reason': 'SAFETY'}]},
+            {'prompt_feedback': {'block_reason': 'SAFETY'}},
+        ]:
+            with self.assertRaises(gemini.BlockedError):
+                gemini.generate(client(**blocked), contents='x', config=config)
+        self.assertEqual({s.threshold.value for s in sent[0]['config'].safety_settings}, {'BLOCK_LOW_AND_ABOVE'})
+        self.assertEqual(len(sent[0]['config'].safety_settings), 4)
+        self.assertEqual(len(sent), 2)  # a block is final: no second try on the other model
+        gemini.generate(client(candidates=[{'finish_reason': 'STOP'}]), contents='x', config=config)

@@ -5,7 +5,7 @@ Uses the google-genai SDK with Structured Outputs, like api/ai_services.py.
 from django.conf import settings
 from google import genai
 
-from learn.services import gemini
+from learn.services import gemini, safety
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -44,13 +44,14 @@ def evaluate_code(domain_name, code_content):
         client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options=gemini.HTTP_OPTIONS)
         response = gemini.generate(
             client,
-            contents=f'Repository content:\n\n{code_content}',
+            contents=f'Repository content:\n\n{safety.redact_code(code_content)}',
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION.format(domain=domain_name),
                 response_mime_type='application/json',
                 response_schema=CapstoneGrade,
                 temperature=0.2,
             ),
+            code=True,
         )
         grade = CapstoneGrade.model_validate_json(response.text)
     except Exception as e:
@@ -113,7 +114,7 @@ def review_project(track_title, project_label, project_title, answers):
         client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options=gemini.HTTP_OPTIONS)
         response = gemini.generate(
             client,
-            contents=body,
+            contents=safety.redact(body),
             config=types.GenerateContentConfig(
                 system_instruction=PROJECT_INSTRUCTION.format(track=track_title, project=project_label),
                 response_mime_type='application/json',
@@ -122,6 +123,11 @@ def review_project(track_title, project_label, project_title, answers):
             ),
         )
         result = ProjectReview.model_validate_json(response.text)
+    except gemini.BlockedError:
+        return {'passed': False, 'review': {
+            'needs_more': "Beta can't read some of the words in your project. "
+                          'Please change anything that might not be OK for school, then send it again.',
+        }}
     except Exception as e:
         raise EvaluationError(f'AI review failed: {e}') from e
 

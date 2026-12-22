@@ -1,8 +1,12 @@
+from io import StringIO
+
+import requests
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.core.cache import cache
-from django.test import override_settings
+from django.core.management import call_command
+from django.test import SimpleTestCase, override_settings
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APITestCase
@@ -80,3 +84,37 @@ class AuthTests(APITestCase):
         codes = [self.client.post('/api/v1/auth/login/', {'username': 'kid', 'password': 'wrong'},
                                   format='json').status_code for _ in range(4)]
         self.assertEqual(codes[-1], 429)
+
+
+@override_settings(EMAIL_BACKEND='accounts.email_backends.BrevoEmailBackend', BREVO_API_KEY='test-key',
+                   DEFAULT_FROM_EMAIL='FlyBeta <hello@flybeta.example>')
+class BrevoEmailTests(SimpleTestCase):
+    """Production email goes over HTTPS because Render's free plan blocks SMTP."""
+
+    def send(self):
+        return mail.get_connection().send_messages(
+            [mail.EmailMessage('Reset', 'The link', to=['kid@example.com'])])
+
+    def test_sends_through_the_api(self):
+        with patch('accounts.email_backends.requests.post') as post:
+            self.assertEqual(self.send(), 1)
+        self.assertEqual(post.call_args.kwargs['headers']['api-key'], 'test-key')
+        self.assertEqual(post.call_args.kwargs['json'], {
+            'sender': {'name': 'FlyBeta', 'email': 'hello@flybeta.example'},
+            'to': [{'email': 'kid@example.com'}], 'subject': 'Reset', 'textContent': 'The link',
+        })
+
+    def test_refusal_is_an_error_that_says_why(self):
+        with patch('accounts.email_backends.requests.post') as post:
+            post.return_value.ok = False
+            post.return_value.status_code = 400
+            post.return_value.text = 'sender not valid'
+            with self.assertRaisesMessage(requests.HTTPError, 'sender not valid'):
+                self.send()
+
+
+class LockSupabaseApiTests(APITestCase):
+    def test_harmless_on_other_databases(self):
+        out = StringIO()
+        call_command('lock_supabase_api', stdout=out)
+        self.assertIn('nothing to lock', out.getvalue())
