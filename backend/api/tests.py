@@ -666,13 +666,50 @@ class AIEndpointAccessTests(APITestCase):
         ai.assert_not_called()
 
 
+class AISafetyTests(APITestCase):
+    """Personal details stay out of AI requests, and filtered answers get a kind message."""
+
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username='kid', email='kid@example.com', password='x')
+        self.client.force_authenticate(self.user)
+
+    def test_personal_details_are_refused_before_gemini(self):
+        for url, field, target in [('oracle', 'message', 'ask_oracle'),
+                                   ('architect', 'prompt', 'generate_project_blueprint')]:
+            with patch(f'api.views.{target}') as ai:
+                response = self.client.post(f'/api/v1/ai/{url}/', {field: 'Call me on 98765 43210'}, format='json')
+            self.assertEqual(response.status_code, 400)
+            self.assertIn('phone number', response.data['error'])
+            ai.assert_not_called()
+
+    def test_oracle_history_is_cleaned_and_rules_are_sent(self):
+        fake = FakeGenai('Hello')
+        with patch('api.ai_services.client', fake):
+            response = self.client.post('/api/v1/ai/oracle/', {
+                'message': 'What is a cloud?',
+                'history': ['junk', {'role': 'user', 'content': 'I am kid@example.com'}],
+            }, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('kid@example.com', str(fake.kwargs['contents']))
+        self.assertIn('aged 10 to 13', fake.kwargs['config'].system_instruction)
+
+    def test_filtered_answer_is_a_kind_message(self):
+        from learn.services.gemini import BlockedError
+        for url, body, target, _ in AIEndpointAccessTests.ENDPOINTS:
+            with patch(target, side_effect=BlockedError()):
+                response = self.client.post(url, body, format='json')
+            self.assertEqual(response.status_code, 400)
+            self.assertIn('grown-up you trust', response.data['error'])
+
+
 class ProfileUploadTests(APITestCase):
     """Avatars must be real, small images; names must fit the database column."""
 
     def setUp(self):
         import tempfile
         self.media = tempfile.mkdtemp()
-        self.settings_override = override_settings(MEDIA_ROOT=self.media)
+        self.settings_override = override_settings(MEDIA_ROOT=self.media, AVATAR_UPLOADS_ENABLED=True)
         self.settings_override.enable()
         self.addCleanup(self.settings_override.disable)
         self.user = User.objects.create_user(username='kid', email='kid@example.com', password='x')
@@ -694,8 +731,40 @@ class ProfileUploadTests(APITestCase):
         response = self.upload('me.png', self.png(), 'image/png')
         self.assertEqual(response.status_code, 200)
         self.user.profile.refresh_from_db()
-        self.assertTrue(self.user.profile.avatar.name.endswith('.png'))
+        self.assertTrue(self.user.profile.avatar.name.endswith('.webp'))
         self.assertNotIn('me', self.user.profile.avatar.name.rsplit('/', 1)[-1])
+
+    def test_photo_is_shrunk_and_loses_its_location(self):
+        import io
+        from PIL import Image
+        exif = Image.Exif()
+        exif.get_ifd(0x8825)[1] = 'N'  # GPS latitude reference
+        exif[0x010F] = 'PhoneMaker'
+        buf = io.BytesIO()
+        Image.new('RGB', (1200, 600), 'red').save(buf, 'JPEG', exif=exif)
+        self.assertIn(b'PhoneMaker', buf.getvalue())
+        self.assertEqual(self.upload('me.jpg', buf.getvalue(), 'image/jpeg').status_code, 200)
+        self.user.profile.refresh_from_db()
+        with Image.open(self.user.profile.avatar) as saved:
+            self.assertEqual(saved.size, (512, 256))
+            self.assertEqual(len(saved.getexif()), 0)
+
+    def test_new_photo_replaces_the_old_file(self):
+        import os
+        for _ in range(2):
+            self.upload('me.png', self.png(), 'image/png')
+        self.assertEqual(len(os.listdir(os.path.join(self.media, 'avatars'))), 1)
+
+    @override_settings(AVATAR_UPLOADS_ENABLED=False)
+    def test_upload_without_storage_is_refused_clearly(self):
+        response = self.upload('me.png', self.png(), 'image/png')
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('switched off', response.data['error'])
+
+    def test_storage_outage_is_a_message_not_a_crash(self):
+        with patch('django.core.files.storage.FileSystemStorage._save', side_effect=OSError('down')):
+            response = self.upload('me.png', self.png(), 'image/png')
+        self.assertEqual(response.status_code, 503)
 
     def test_html_disguised_as_image_is_refused(self):
         response = self.upload('evil.png', b'<html><script>alert(1)</script></html>', 'image/png')

@@ -19,6 +19,7 @@ const VideoDetailPage = lazy(() => import('./pages/VideoDetailPage'));
 const ResetPasswordConfirmPage = lazy(() => import('./pages/ResetPasswordConfirmPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const CertificatePage = lazy(() => import('./pages/CertificatePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function AppRoutes() {
   const { pathname } = useLocation();
@@ -47,6 +48,7 @@ function AppRoutes() {
             <Route path="/vision" element={<VisionPage />} />
             <Route path="/vision/video/:id" element={<VideoDetailPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </Suspense>

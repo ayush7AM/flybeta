@@ -43,10 +43,10 @@ services:
         value: gemini-3.6-flash
       - key: GEMINI_FAST_MODEL
         value: gemini-3.5-flash-lite
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
+      - key: BREVO_API_KEY
+        sync: false       # free Render blocks SMTP, so email goes through Brevo's API
+      - key: DEFAULT_FROM_EMAIL
+        sync: false       # sender address verified in Brevo
       - key: AWS_STORAGE_BUCKET_NAME
         sync: false
       - key: AWS_ACCESS_KEY_ID

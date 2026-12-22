@@ -63,7 +63,7 @@ flowchart LR
 - **Server-side rules.** Level unlocking, rewards and certificates are decided by the API inside database transactions with row locks, so double-clicks or a tampered client can't unlock levels or earn rewards twice.
 - **AI grading off the request path.** Capstone reviews take 5–30 s. The API saves a `pending` submission, answers `202`, and a small in-process worker grades it; the browser polls for the result. That needs no Redis or extra service on a single small server, and `api/grading.py` is written so a real queue (Celery/RQ) can replace the worker without changing the grading code.
 - **Paying for AI safely.** Gemini endpoints require login, have per-user rate limits and input size caps; a lost grading job is marked failed after 5 minutes so the learner can retry.
-- **Children's data.** Only a username, email and optional avatar are stored; avatars are verified as real images and renamed. Before a public launch for under-13s, add parental consent (COPPA in the US, similar rules elsewhere).
+- **Children's data.** Only a username, email and optional avatar are stored; avatars are verified as real images, shrunk and stripped of hidden data such as GPS location. Emails, phone numbers and home addresses are kept out of AI requests where they can be recognised (`learn/services/safety.py`), and Gemini's content filters are at their strictest. **Google's Gemini API terms do not allow use in apps aimed at under-18s**, so switch to an AI provider that permits it before a public launch. Before a public launch for under-13s, add parental consent (COPPA in the US, similar rules elsewhere).
 
 ## Run it locally
 
@@ -87,12 +87,12 @@ npm install
 npm run dev
 ```
 
-Without SMTP settings, password-reset emails are printed in the backend terminal.
+Without email settings, password-reset emails are printed in the backend terminal.
 
 ## Tests
 
 ```bash
-cd backend && python manage.py test                 # 79 API and logic tests
+cd backend && python manage.py test                 # API and logic tests
 cd backend && python content/validate_content.py    # lesson files are well-formed
 cd frontend && npm run lint && npm run build
 cd frontend && npm run test:e2e                     # browser test: sign up → finish a lesson → XP saved
@@ -107,7 +107,8 @@ GitHub Actions runs all of these on every push and pull request (`.github/workfl
 | Frontend | **Vercel** | Root directory `frontend`; set `VITE_API_URL` to the API's address. `frontend/vercel.json` handles client-side routes. |
 | API | **Render** | `render.yaml` blueprint: runs `build.sh` (static files, migrations, lesson sync) and gunicorn; health check `/api/v1/health/`. |
 | Database | **Neon** or **Supabase** Postgres | Paste the connection string as `DATABASE_URL`. |
-| Avatars | **Supabase Storage** (or any S3-compatible bucket) | Render's disk is wiped on each deploy; set the `AWS_*` variables. |
+| Avatars | **Supabase Storage** (or any S3-compatible bucket) | Render's disk is wiped on each deploy; create a public bucket and set the `AWS_*` variables. Until then, photo uploads are switched off in production. |
+| Email | **Brevo** (free plan) | Render's free plan blocks SMTP, so password-reset emails use Brevo's web API; set `BREVO_API_KEY` and `DEFAULT_FROM_EMAIL`. |
 
 Steps:
 

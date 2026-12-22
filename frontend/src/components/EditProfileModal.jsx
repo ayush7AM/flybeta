@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { updateProfileData } from '../services/api';
+import AvatarImage from './ui/AvatarImage';
 
 export default function EditProfileModal({ profile, onSave, onClose }) {
   const [name, setName] = useState(profile?.name || '');
@@ -19,8 +20,8 @@ export default function EditProfileModal({ profile, onSave, onClose }) {
       setError('Please select an image file.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Image must be under 5 MB.');
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Image must be under 2 MB.');
       return;
     }
 
@@ -87,20 +88,18 @@ export default function EditProfileModal({ profile, onSave, onClose }) {
               style={{ boxShadow: 'var(--shadow-brutal-sm)' }}
               onClick={() => fileInputRef.current?.click()}
             >
-              {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt="Avatar preview"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div
-                  className="w-full h-full flex items-center justify-center"
-                  style={{ backgroundColor: 'var(--color-canvas)', fontSize: '2rem' }}
-                >
-                  📷
-                </div>
-              )}
+              <AvatarImage
+                src={avatarPreview}
+                alt="Avatar preview"
+                fallback={
+                  <div
+                    className="w-full h-full flex items-center justify-center"
+                    style={{ backgroundColor: 'var(--color-canvas)', fontSize: '2rem' }}
+                  >
+                    📷
+                  </div>
+                }
+              />
             </div>
             <button
               type="button"

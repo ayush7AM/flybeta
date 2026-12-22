@@ -9,6 +9,8 @@ const backendEnv = {
   DEBUG: 'True',
   GEMINI_API_KEY: '',
   EMAIL_HOST_USER: '',
+  BREVO_API_KEY: '',
+  AWS_STORAGE_BUCKET_NAME: '',
   SENTRY_DSN: '',
 };
 

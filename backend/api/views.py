@@ -1,16 +1,22 @@
+import io
 import logging
 import re
 import uuid
 from datetime import timedelta
 
 # pyrefly: ignore [missing-import]
+from django.conf import settings
+# pyrefly: ignore [missing-import]
 from django.contrib.auth import get_user_model
+# pyrefly: ignore [missing-import]
+from django.core.files.base import ContentFile
 # pyrefly: ignore [missing-import]
 from django.db import transaction
 # pyrefly: ignore [missing-import]
 from django.utils import timezone
 # pyrefly: ignore [missing-import]
 from django.db.models import Max
+from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -27,6 +33,7 @@ from api.serializers import (
     CapstoneSubmissionSerializer, UserProfileSerializer
 )
 from api.ai_services import generate_project_blueprint, generate_code_review, generate_video_quiz, ask_oracle
+from learn.services import gemini, safety
 from learn.services.github_service import parse_repo_url, RepoFetchError
 from api import grading
 from learn.capstone_projects import ProjectValidationError, clean_project_submission
@@ -47,6 +54,7 @@ MAX_ORACLE_HISTORY = 10
 
 MAX_NAME_CHARS = 150
 ALLOWED_AVATAR_FORMATS = {'JPEG', 'PNG', 'WEBP', 'GIF'}
+AVATAR_PIXELS = 512  # longest side after resizing
 
 
 def get_highest_unlocked_level(user, domain):
@@ -75,28 +83,29 @@ def unlock_next_level(user, level):
     return True
 
 
-def validate_avatar(upload):
+def clean_avatar(upload):
     """
-    Return an error message if the upload isn't a small, real image, else None.
-    The file's bytes are checked with Pillow, so renaming page.html to page.png
-    doesn't get through, and the stored name gets an extension that matches.
-    """
-    from django.conf import settings
-    from PIL import Image, UnidentifiedImageError
+    Check an uploaded photo and return (file, None), or (None, error message).
 
+    The bytes are checked with Pillow, so renaming page.html to page.png doesn't
+    get through. The picture is then redrawn as a small WebP with a random name:
+    that drops hidden data such as the GPS location phones save in photos.
+    """
     if upload.size > settings.MAX_AVATAR_BYTES:
-        return f'Avatar must be smaller than {settings.MAX_AVATAR_BYTES // (1024 * 1024)} MB.'
+        return None, f'Avatar must be smaller than {settings.MAX_AVATAR_BYTES // (1024 * 1024)} MB.'
     try:
         with Image.open(upload) as img:
-            fmt = img.format
-            img.verify()
-    except (UnidentifiedImageError, OSError, SyntaxError):
-        return 'Avatar must be a JPEG, PNG, WebP or GIF image.'
-    if fmt not in ALLOWED_AVATAR_FORMATS:
-        return 'Avatar must be a JPEG, PNG, WebP or GIF image.'
-    upload.seek(0)
-    upload.name = f'{uuid.uuid4().hex}.{"jpg" if fmt == "JPEG" else fmt.lower()}'
-    return None
+            if img.format not in ALLOWED_AVATAR_FORMATS:
+                raise UnidentifiedImageError
+            img = ImageOps.exif_transpose(img)  # keep phone photos the right way up
+            img.thumbnail((AVATAR_PIXELS, AVATAR_PIXELS))
+            img = img.convert('RGBA' if img.has_transparency_data else 'RGB')
+            img.info.clear()
+            out = io.BytesIO()
+            img.save(out, 'WEBP', quality=85)
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        return None, 'Avatar must be a JPEG, PNG, WebP or GIF image.'
+    return ContentFile(out.getvalue(), name=f'{uuid.uuid4().hex}.webp'), None
 
 
 class HealthView(APIView):
@@ -174,10 +183,17 @@ class UserProfileView(APIView):
 
         # ── Avatar (file upload) ─────────────────────────────────────
         avatar = request.FILES.get('avatar')
+        old_avatar = None
         if avatar is not None:
-            error = validate_avatar(avatar)
+            if not settings.AVATAR_UPLOADS_ENABLED:
+                return Response(
+                    {'error': 'Photo uploads are switched off right now. You can still change your name and bio.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            avatar, error = clean_avatar(avatar)
             if error:
                 return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
+            old_avatar = profile.avatar.name
             profile.avatar = avatar
             updated_fields.append('avatar')
 
@@ -193,10 +209,24 @@ class UserProfileView(APIView):
             updated_fields.append('theme_preference')
 
         # ── Persist ──────────────────────────────────────────────────
+        if updated_fields:
+            try:
+                profile.save(update_fields=updated_fields)  # also uploads the photo
+            except Exception:
+                if avatar is None:
+                    raise
+                logger.exception('Avatar upload failed')
+                return Response(
+                    {'error': 'Your photo could not be saved. Please try again later.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
         if updated_user_fields:
             user.save(update_fields=updated_user_fields)
-        if updated_fields:
-            profile.save(update_fields=updated_fields)
+        if old_avatar:
+            try:
+                profile.avatar.storage.delete(old_avatar)  # don't keep photos nobody uses
+            except Exception:
+                logger.exception('Could not delete an old avatar')
 
         serializer = UserProfileSerializer(profile)
         return Response(serializer.data)
@@ -410,12 +440,18 @@ class BlueprintView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        error = safety.personal_info_error(prompt)
+        if error:
+            return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
             steps = generate_project_blueprint(prompt)
             return Response({
                 'prompt': prompt,
                 'steps': steps,
             }, status=status.HTTP_200_OK)
+        except gemini.BlockedError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:
             logger.exception('AI request failed')
             return Response(
@@ -456,6 +492,8 @@ class CodeReviewView(APIView):
                 'language': language,
                 'findings': findings,
             }, status=status.HTTP_200_OK)
+        except gemini.BlockedError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:
             logger.exception('AI request failed')
             return Response(
@@ -518,6 +556,8 @@ class SynapseExtractView(APIView):
             return Response(quiz, status=status.HTTP_200_OK)
         except ValueError as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except gemini.BlockedError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:
             logger.exception('AI request failed')
             return Response({'error': 'An unexpected error occurred.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -537,7 +577,8 @@ class OracleChatView(APIView):
         history = request.data.get('history', [])
         if not isinstance(history, list):
             history = []
-        history = history[-MAX_ORACLE_HISTORY:]  # only recent turns go to Gemini
+        # only recent, well-formed turns go to Gemini
+        history = [turn for turn in history if isinstance(turn, dict)][-MAX_ORACLE_HISTORY:]
 
         if not message:
             return Response(
@@ -550,9 +591,15 @@ class OracleChatView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        error = safety.personal_info_error(message)
+        if error:
+            return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
             reply = ask_oracle(message, history)
             return Response({'reply': reply}, status=status.HTTP_200_OK)
+        except gemini.BlockedError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:
             logger.exception('AI request failed')
             return Response(
