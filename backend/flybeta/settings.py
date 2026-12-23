@@ -28,6 +28,10 @@ load_dotenv(BASE_DIR / '.env')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
+# Running as a Vercel Function (Vercel sets VERCEL=1): there are many short-lived
+# copies of the app, the disk is read-only, and work stops once a reply is sent.
+ON_VERCEL = bool(os.environ.get('VERCEL'))
+
 # The secret key always comes from the environment in production. Local
 # development (DEBUG on) gets a throwaway key so the app still starts.
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
@@ -38,6 +42,11 @@ if not SECRET_KEY:
     SECRET_KEY = 'dev-only-insecure-key-do-not-use-in-production'
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# Vercel gives each deployment its own addresses and passes them in here
+ALLOWED_HOSTS += [
+    os.environ[name] for name in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL')
+    if os.environ.get(name)
+]
 
 # API Keys
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
@@ -107,9 +116,21 @@ import dj_database_url
 DATABASES = {
     'default': dj_database_url.config(
         default='sqlite:///' + str(BASE_DIR / 'db.sqlite3'),
-        conn_max_age=600
+        # Idle copies on Vercel would each hold a connection, so close them there
+        conn_max_age=0 if ON_VERCEL else 600
     )
 }
+if ON_VERCEL:
+    # Needed for Supabase's transaction pooler (port 6543), made for serverless apps
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+    # Rate limits are counted in the cache. Copies of the app don't share memory,
+    # so the counts live in the database (table made by `createcachetable`).
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+            'LOCATION': 'django_cache',
+        }
+    }
 
 
 # Password validation
@@ -212,6 +233,8 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_TIMEOUT = 15
+# Send after replying, in a thread. Vercel stops threads, so there the reply waits.
+EMAIL_IN_BACKGROUND = not ON_VERCEL
 BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
 # The sender; with Brevo it must be an address verified in the Brevo account
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER
@@ -284,7 +307,8 @@ if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
 AVATAR_UPLOADS_ENABLED = DEBUG or bool(os.environ.get('AWS_STORAGE_BUCKET_NAME'))
 
 # Capstone grading: 'background' (thread pool, see api/grading.py) or 'inline'
-CAPSTONE_GRADING = os.environ.get('CAPSTONE_GRADING', 'background')
+# (the learner's request waits; always used on Vercel, which stops threads)
+CAPSTONE_GRADING = 'inline' if ON_VERCEL else os.environ.get('CAPSTONE_GRADING', 'background')
 
 # Largest avatar upload accepted, in bytes
 MAX_AVATAR_BYTES = 2 * 1024 * 1024

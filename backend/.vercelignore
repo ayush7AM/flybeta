@@ -1,0 +1,12 @@
+# Never upload local secrets, data or tooling to Vercel
+.env
+.env.*
+!.env.example
+*.sqlite3
+media/
+staticfiles/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.vercel/

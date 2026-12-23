@@ -106,6 +106,7 @@ GitHub Actions runs all of these on every push and pull request (`.github/workfl
 |---|---|---|
 | Frontend | **Vercel** | Root directory `frontend`; set `VITE_API_URL` to the API's address. `frontend/vercel.json` handles client-side routes. |
 | API | **Render** | `render.yaml` blueprint: runs `build.sh` (static files, migrations, lesson sync) and gunicorn; health check `/api/v1/health/`. |
+| API (alternative) | **Vercel** | Second project with root directory `backend`; `backend/vercel.json` and `vercel_build.sh` do the rest. Use Supabase's transaction pooler (port 6543) in `DATABASE_URL`. Previews never change the database. Capstones are graded and emails sent before the reply, because Vercel stops background work. |
 | Database | **Neon** or **Supabase** Postgres | Paste the connection string as `DATABASE_URL`. |
 | Avatars | **Supabase Storage** (or any S3-compatible bucket) | Render's disk is wiped on each deploy; create a public bucket and set the `AWS_*` variables. Until then, photo uploads are switched off in production. |
 | Email | **Brevo** (free plan) | Render's free plan blocks SMTP, so password-reset emails use Brevo's web API; set `BREVO_API_KEY` and `DEFAULT_FROM_EMAIL`. |

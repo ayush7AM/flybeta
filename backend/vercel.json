@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
+  "buildCommand": "bash vercel_build.sh",
+  "regions": ["hnd1"],
+  "functions": {
+    "flybeta/wsgi.py": {
+      "maxDuration": 120
+    }
+  }
+}

@@ -1,3 +1,7 @@
+import logging
+import threading
+import time
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes, force_str
@@ -9,6 +13,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 User = get_user_model()
+
+RESET_MIN_SECONDS = 3  # see PasswordResetRequestSerializer.save
 
 
 # ---------------------------------------------------------------------------
@@ -51,6 +57,14 @@ class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
     def save(self):
+        started = time.monotonic()
+        user = self._send_link()
+        if not settings.EMAIL_IN_BACKGROUND:
+            # Take about as long for unknown emails, so timing gives nothing away either
+            time.sleep(max(0, RESET_MIN_SECONDS - (time.monotonic() - started)))
+        return user
+
+    def _send_link(self):
         # Same response whether or not the email has an account, so the
         # endpoint can't be used to find out who is registered.
         email = self.validated_data['email']
@@ -64,10 +78,6 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
         # Build the reset URL (frontend will handle this route)
         reset_url = f'{settings.FRONTEND_URL}/reset-password/{uid}/{token}/'
-
-        # Dispatch email in a background thread so the API responds instantly
-        import threading
-        import logging
 
         def _send():
             try:
@@ -87,7 +97,10 @@ class PasswordResetRequestSerializer(serializers.Serializer):
             except Exception as e:
                 logging.getLogger(__name__).error(f'Background email failed: {e}')
 
-        threading.Thread(target=_send, daemon=True).start()
+        if settings.EMAIL_IN_BACKGROUND:
+            threading.Thread(target=_send, daemon=True).start()
+        else:
+            _send()
 
         return user
 
