@@ -61,6 +61,16 @@ class AuthTests(APITestCase):
         self.assertIn('https://flybeta.example/reset-password/', mail.outbox[0].body)
         self.assertNotIn('localhost', mail.outbox[0].body)
 
+    @override_settings(EMAIL_IN_BACKGROUND=False)
+    def test_reset_without_threads_sends_before_replying(self):
+        """On Vercel, work left in a thread would be lost; both cases take the same time."""
+        with patch('threading.Thread') as thread, patch('accounts.serializers.time.sleep') as sleep:
+            for email in ('kid@example.com', 'nobody@example.com'):
+                self.client.post('/api/v1/auth/password-reset/', {'email': email}, format='json')
+        thread.assert_not_called()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(sleep.call_count, 2)
+
     def test_reset_confirm_applies_password_rules(self):
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         token = default_token_generator.make_token(self.user)
